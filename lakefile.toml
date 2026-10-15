@@ -1,0 +1,72 @@
+name = "CountingSetsWithGivenDoublingViaDimension"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["CountingSetsWithGivenDoublingViaDimension", "Challenge", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# Source of the weak polynomial Freiman–Ruzsa theorem over the integers.
+[[require]]
+name = "PFR"
+git = "https://github.com/teorth/pfr.git"
+rev = "ce7ac95e620afe0ae448df63477de0b29e4dcf4d"
+
+# Pinned to the revision in PFR's manifest.
+[[require]]
+name = "AddCombi"
+git = "https://github.com/leanprover-community/add-combi.git"
+rev = "1b6b09fb20c7f06fe77b84c579c6b73a20ddbd34"
+
+# Source of Chang's theorem for sets of integers. It brings in APAP and Tau Ceti. A local path
+# until the revision with the bound linear in `|X|` is pushed to
+# https://github.com/gdahia/ChangFreimanRuzsa.
+[[require]]
+name = "ChangFreimanRuzsa"
+path = "../ChangFreimanRuzsa"
+
+# Source of the container theorem for sumsets (Campos, Theorem 4.2).
+[[require]]
+name = "ContainersForSumsets"
+git = "https://github.com/gdahia/ContainersForSumsets"
+rev = "cf5415cb26de180a1490c637eb8486cd4672003e"
+
+# Source of Theorem 2 of Bollobás, Leader and Tiba and of Theorem 1.1 of Fox, Luo, Pham and Zhou.
+[[require]]
+name = "LargeSumsetsFromSubsets"
+git = "https://github.com/gdahia/LargeSumsetsFromSubsets"
+rev = "b00aa43ebcae410e563db9024da1df0a8c074774"
+
+# Source of Ruzsa's asymmetric form of Freiman's lemma.
+[[require]]
+name = "SumOfSetsInSeveralDimensions"
+git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
+rev = "14ba023a601c3fc8a9e64d56c9212dddf585fb44"
+
+[[require]]
+name = "checkdecls"
+git = "https://github.com/PatrickMassot/checkdecls.git"
+rev = "3d425859e73fcfbef85b9638c2a91708ef4a22d4"
+
+# Last, so that its pins of the shared dependencies take precedence on `lake update`.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0-rc4"
+
+# The proof development; `Solution.lean` imports it.
+[[lean_lib]]
+name = "CountingSetsWithGivenDoublingViaDimension"
+
+# The statement-only surface a reader audits.
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+# Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

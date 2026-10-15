@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CountingDoubling.exists_card_sumsetFamily_bounds",
+    "CountingDoubling.exists_card_add_ge_of_rank",
+    "CountingDoubling.exists_le_card_of_robust_rank",
+    "CountingDoubling.sum_le_card_sumsetFamily"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 Gabriel Dahia. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Gabriel Dahia
+-/
+module  -- shake: keep-all
+
+public import CountingSetsWithGivenDoublingViaDimension.AffineMaps
+public import CountingSetsWithGivenDoublingViaDimension.Binomial
+public import CountingSetsWithGivenDoublingViaDimension.Containers.Main
+public import CountingSetsWithGivenDoublingViaDimension.Containers.Robust
+public import CountingSetsWithGivenDoublingViaDimension.Containers.SizeOfY
+public import CountingSetsWithGivenDoublingViaDimension.Defs
+public import CountingSetsWithGivenDoublingViaDimension.DimDoubling
+public import CountingSetsWithGivenDoublingViaDimension.Freiman.Asymmetric
+public import CountingSetsWithGivenDoublingViaDimension.Freiman.Lemma
+public import CountingSetsWithGivenDoublingViaDimension.Freiman.Separation
+public import CountingSetsWithGivenDoublingViaDimension.FreimanTheorem
+public import CountingSetsWithGivenDoublingViaDimension.LowerBound
+public import CountingSetsWithGivenDoublingViaDimension.Main.Dims
+public import CountingSetsWithGivenDoublingViaDimension.Main.Lower
+public import CountingSetsWithGivenDoublingViaDimension.Main.Parameters
+public import CountingSetsWithGivenDoublingViaDimension.Main.Reduction
+public import CountingSetsWithGivenDoublingViaDimension.Main.Theorem
+public import CountingSetsWithGivenDoublingViaDimension.Main.Upper
+public import CountingSetsWithGivenDoublingViaDimension.Rank
+public import CountingSetsWithGivenDoublingViaDimension.Supersaturation
+public import CountingSetsWithGivenDoublingViaDimension.Translates.DisjointTranslates
+public import CountingSetsWithGivenDoublingViaDimension.Translates.FewTranslates
+public import CountingSetsWithGivenDoublingViaDimension.Translates.Fibres
+public import CountingSetsWithGivenDoublingViaDimension.Translates.SmallRank
+public import CountingSetsWithGivenDoublingViaDimension.Translates.ThreeTranslates
+public import CountingSetsWithGivenDoublingViaDimension.Translates.WeakPFR
+
+/-! # Counting sets with given doubling via dimension -/
