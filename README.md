@@ -4,10 +4,10 @@ Lean 4 formalization of Marcelo Campos, Gabriel Dahia and João Pedro Marciano,
 [*Counting sets with given doubling via dimension*](https://arxiv.org/abs/2609.05384), laid out
 for the [Palomar registry](https://palomar-registry.org/).
 
-The main theorem (`CountingDoubling.exists_card_sumsetFamily_bounds`): let $\alpha = 1/2000$.
-There is $\varepsilon(k) \to 0$ such that for $k \ge 2$, $m \le n / 4$ and
-$m \le k^{1 + \alpha}$, the number of $k$-subsets $A$ of $\lbrace 1, \dots, n \rbrace$ with $|A + A| \le m$ is within a
-factor $2^{\varepsilon(k) k}$ of
+The main theorem (`CountingDoubling.exists_card_sumsetFamily_bounds`): let $\alpha = 1/2000$. There
+is $\varepsilon(k) \to 0$ such that for $k \ge 2$, $m \le n / 4$ and $m \le k^{1 + \alpha}$, the
+number of $k$-subsets $A$ of $\lbrace 1, \dots, n \rbrace$ with
+$\left\lvert A + A\right\rvert \le m$ is within a factor $2^{\varepsilon(k) k}$ of
 
 $$\sum_d n^{d + 1} \binom{\lambda_{k,m}(d)}{k - d + 1},$$
 
@@ -34,21 +34,22 @@ from the paper.
   Leader and Tiba, *Large sumsets from medium-sized subsets*, in LargeSumsetsFromSubsets, and from
   the asymmetric form of Freiman's lemma of I. Z. Ruzsa, *Sum of sets in several dimensions*,
   Combinatorica 14 (1994), 485–490, in the repository SumOfSetsInSeveralDimensions.
-- Chang's theorem is `ChangFreimanRuzsa.exists_twoProperGAP_of_small_sumset`: a finite set $X$
-  of integers with $|X + X| \le \kappa |X|$ lies in a $2$-proper progression with at most
-  $e^{f(\kappa)} |X|$ points, where $f$ is `changIntExponent`. The repository ChangFreimanRuzsa
-  proves it with Chang's lemma on large spectra from [APAP](https://github.com/YaelDillies/apap)
-  and Minkowski's second theorem from [Tau Ceti](https://github.com/TauCetiProject/TauCeti).
-  `APAP` and `PFR` both declare `Submodule.finrank`; ChangFreimanRuzsa does not import the
-  modules of `APAP` that depend on it, so it can be imported next to `PFR`.
+- Chang's theorem is `ChangFreimanRuzsa.exists_twoProperGAP_of_small_sumset`: a finite set $X$ of
+  integers with $\left\lvert X + X\right\rvert \le \kappa \left\lvert X\right\rvert$ lies in a
+  $2$-proper progression with at most $e^{f(\kappa)} \left\lvert X\right\rvert$ points, where $f$ is
+  `changIntExponent`. The repository ChangFreimanRuzsa proves it with Chang's lemma on large spectra
+  from [APAP](https://github.com/YaelDillies/apap) and Minkowski's second theorem from [Tau
+  Ceti](https://github.com/TauCetiProject/TauCeti). `APAP` and `PFR` both declare
+  `Submodule.finrank`; ChangFreimanRuzsa does not import the modules of `APAP` that depend on it, so
+  it can be imported next to `PFR`.
 
 [ChangFreimanRuzsa](https://github.com/gdahia/ChangFreimanRuzsa),
 [ContainersForSumsets](https://github.com/gdahia/ContainersForSumsets),
 [LargeSumsetsFromSubsets](https://github.com/gdahia/LargeSumsetsFromSubsets) and
 [SumOfSetsInSeveralDimensions](https://github.com/gdahia/SumOfSetsInSeveralDimensions) are Lake
 dependencies. The last three are pinned to a commit in `lakefile.toml`. ChangFreimanRuzsa is
-required by the path `../ChangFreimanRuzsa`, because its revision with the bound linear in $|X|$
-is not pushed yet. These four repositories are private for now.
+required by the path `../ChangFreimanRuzsa`, because its revision with the bound linear in
+$\left\lvert X\right\rvert$ is not pushed yet. These four repositories are private for now.
 
 ## Constants
 
@@ -57,12 +58,12 @@ is not pushed yet. These four repositories are private for now.
 | `alpha` | `1 / 2000` | $m \le k^{1 + \alpha}$ in Theorem 1.1 |
 | `mainError k` | `max (upperError k) (lowerError k)` | $\varepsilon(k)$ in Theorem 1.1 |
 | `fewTranslatesThreshold` | `4000` | $\gamma > 4000 \log(2r) / r$ in Theorem 1.2 |
-| `fewTranslatesConst`, `fewTranslatesExp` | `12 * 28 ^ 204`, `206` | $\lvert T \rvert \le 12 \cdot 28^{204} r^{206}$ in Theorem 1.2 |
-| `smallRankTranslates r γ` | `⌊bltSampleConst (2 * max (2 * (r + 1)) 1) (min (γ / 16) 1 / 2)⌋₊ + 1 + r` | $\lvert T \rvert$ for sets of rank at least $r$, in place of the theorem of Jing and Mudgal |
+| `fewTranslatesConst`, `fewTranslatesExp` | `12 * 28 ^ 204`, `206` | $\left\lvert T\right\rvert \le 12 \cdot 28^{204} r^{206}$ in Theorem 1.2 |
+| `smallRankTranslates r γ` | `⌊bltSampleConst (2 * max (2 * (r + 1)) 1) (min (γ / 16) 1 / 2)⌋₊ + 1 + r` | $\left\lvert T\right\rvert$ for sets of rank at least $r$, in place of the theorem of Jing and Mudgal |
 | `translateFactor γ` | the largest `smallRankTranslates r γ` for $r \le 128 \cdot 4000^2 / \gamma^2$, or `1` | number of translates for small rank in Theorem 2.4 |
 | `supsatConst γ` | `γ / (8 * translateFactor γ * fewTranslatesConst)` | $c(\gamma)$ in Theorem 2.4 |
 | `containersConst γ`, `containersExp` | `2 ^ 17 / (supsatConst γ * γ)`, `208` | $M(\gamma)$ and $C$ in Theorem 3.1 |
-| `ChangFreimanRuzsa.changIntExponent κ` | at most `10 ^ 59 * κ ^ 20` | $f(\kappa)$ in the bound $\lvert P \rvert \le e^{f(\kappa)} \lvert X \rvert$ of Chang's theorem |
+| `ChangFreimanRuzsa.changIntExponent κ` | at most `10 ^ 59 * κ ^ 20` | $f(\kappa)$ in the bound $\left\lvert P\right\rvert \le e^{f(\kappa)} \left\lvert X\right\rvert$ of Chang's theorem |
 | `boxSize k m` | `⌊exp (changIntExponent (max 2 (m / k))) * k⌋₊` | side $s$ of the box in Definition 2.1 |
 
 `LargeSumsetsFromSubsets.bltSampleConst` is the constant of Theorem 2 of Bollobás, Leader and
