@@ -1,4 +1,5 @@
 name = "CountingSetsWithGivenDoublingViaDimension"
+enableArtifactCache = true
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["CountingSetsWithGivenDoublingViaDimension", "Challenge", "Solution"]
@@ -21,12 +22,12 @@ name = "AddCombi"
 git = "https://github.com/leanprover-community/add-combi.git"
 rev = "1b6b09fb20c7f06fe77b84c579c6b73a20ddbd34"
 
-# Source of Chang's theorem for sets of integers. It brings in APAP and Tau Ceti. A local path
-# until the revision with the bound linear in `|X|` is pushed to
-# https://github.com/gdahia/ChangFreimanRuzsa.
+# Source of Chang's theorem for sets of integers, with the bound linear in `|X|`. It brings in
+# APAP and Tau Ceti.
 [[require]]
 name = "ChangFreimanRuzsa"
-path = "../ChangFreimanRuzsa"
+git = "https://github.com/gdahia/ChangFreimanRuzsa"
+rev = "8ce71aa307226b2498f9e31a0ad644c4bc6090fa"
 
 # Source of the container theorem for sumsets (Campos, Theorem 4.2).
 [[require]]

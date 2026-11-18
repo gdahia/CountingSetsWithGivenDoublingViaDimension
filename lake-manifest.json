@@ -15,12 +15,15 @@
    "configFile": "lakefile.lean"
   },
   {
-   "type": "path",
+   "url": "https://github.com/gdahia/ChangFreimanRuzsa",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "8ce71aa307226b2498f9e31a0ad644c4bc6090fa",
    "name": "ChangFreimanRuzsa",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "8ce71aa307226b2498f9e31a0ad644c4bc6090fa",
    "inherited": false,
-   "dir": "../ChangFreimanRuzsa",
    "configFile": "lakefile.toml"
   },
   {
