@@ -47,9 +47,8 @@ from the paper.
 [ContainersForSumsets](https://github.com/gdahia/ContainersForSumsets),
 [LargeSumsetsFromSubsets](https://github.com/gdahia/LargeSumsetsFromSubsets) and
 [SumOfSetsInSeveralDimensions](https://github.com/gdahia/SumOfSetsInSeveralDimensions) are Lake
-dependencies. The last three are pinned to a commit in `lakefile.toml`. ChangFreimanRuzsa is
-required by the path `../ChangFreimanRuzsa`, because its revision with the bound linear in
-$\left\lvert X\right\rvert$ is not pushed yet. These four repositories are private for now.
+dependencies, each pinned to a commit in `lakefile.toml`. ContainersForSumsets is private for
+now.
 
 ## Constants
 
@@ -122,7 +121,5 @@ ruby scripts/validate-formalization.rb
 ./scripts/verify-comparator.sh
 ```
 
-Lean and Mathlib are pinned to `v4.35.0-rc4`. The build needs checkouts of ChangFreimanRuzsa,
-ContainersForSumsets, LargeSumsetsFromSubsets and SumOfSetsInSeveralDimensions next to this
-repository. `verify-comparator.sh` needs Linux with `bwrap`.
+Lean and Mathlib are pinned to `v4.35.0-rc4`. `verify-comparator.sh` needs Linux with `bwrap`.
 Submissions go through <https://submit.palomar-registry.org/>.

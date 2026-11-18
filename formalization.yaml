@@ -114,8 +114,7 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       Source of Chang's theorem for sets of integers, with a progression of size linear in
-      the size of the set. A Lake dependency, private for now, required by the path
-      ../ChangFreimanRuzsa until the revision with the linear bound is pushed. It
+      the size of the set. A Lake dependency pinned to a commit in lakefile.toml. It
       adapts the proof for subsets of ZMod q of
       https://github.com/gdahia/DenseSetsWithoutLargeSumsets, with Chang's lemma on large
       spectra from https://github.com/YaelDillies/apap and Minkowski's second theorem from
