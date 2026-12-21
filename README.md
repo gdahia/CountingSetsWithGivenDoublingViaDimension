@@ -1,125 +1,85 @@
 # Counting sets with given doubling via dimension
 
-Lean 4 formalization of Marcelo Campos, Gabriel Dahia and João Pedro Marciano,
-[*Counting sets with given doubling via dimension*](https://arxiv.org/abs/2609.05384), laid out
-for the [Palomar registry](https://palomar-registry.org/).
+Lean 4 proof of the main results of Marcelo Campos, Gabriel Dahia and João Pedro Marciano,
+[*Counting sets with given doubling via dimension*](https://arxiv.org/abs/2609.05384): the number of
+sets $A \subseteq \lbrace 1, \dots, n \rbrace$ with $\left\lvert A \right\rvert = k$ and
+$\left\lvert A + A \right\rvert \le m$, up to a factor $2^{o(k)}$, and a form of Freiman's lemma in
+which one of the two summands is replaced by a small subset. Here $A + B$ is the set of sums of an
+element of $A$ and an element of $B$.
 
-The main theorem (`CountingDoubling.exists_card_sumsetFamily_bounds`): let $\alpha = 1/2000$. There
-is $\varepsilon(k) \to 0$ such that for $k \ge 2$, $m \le n / 4$ and $m \le k^{1 + \alpha}$, the
-number of $k$-subsets $A$ of $\lbrace 1, \dots, n \rbrace$ with
-$\left\lvert A + A\right\rvert \le m$ is within a factor $2^{\varepsilon(k) k}$ of
+## Results
 
-$$\sum_d n^{d + 1} \binom{\lambda_{k,m}(d)}{k - d + 1},$$
+**Theorem 1.1**
+(`CountingDoubling.exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le`). Let $k \ge 2$,
+$m \le n / 4$ and $m \le k^{1 + 1/2000}$, and let $\Lambda$ be the family of sets
+$A \subseteq \lbrace 1, \dots, n \rbrace$ with $\left\lvert A \right\rvert = k$ and
+$\left\lvert A + A \right\rvert \le m$. Then
 
-the sum being over $1 \le d \le k - 1$ with $(d + 1) k - \binom{d + 1}{2} \le m$.
+$$2^{-\varepsilon(k) k} \sum_d n^{d + 1} \binom{\lambda(d)}{k - d + 1} \le
+\left\lvert \Lambda \right\rvert \le
+2^{\varepsilon(k) k} \sum_d n^{d + 1} \binom{\lambda(d)}{k - d + 1},$$
 
-## Status
+where $\varepsilon(k)$ depends only on $k$ and tends to zero, the sums are over the integers
+$1 \le d \le k - 1$ with $(d + 1) k - \binom{d + 1}{2} \le m$, and
 
-Every result proved in the paper is formalized, with no `sorry` and no axioms beyond `propext`,
-`Classical.choice` and `Quot.sound`. The theorems have no hypotheses beyond those of the paper:
-the results the paper cites are proved here or in the repositories below.
-[docs/coverage.md](docs/coverage.md) lists the results with their Lean names and the differences
-from the paper.
+$$\lambda(d) = \left\lfloor \frac{m - (d - 1) k + \binom{d + 1}{2}}{2} \right\rfloor - d + 1.$$
 
-- Freiman's lemma and the three translates theorem of Bollobás–Leader–Tiba are proved in this
-  repository, and weak PFR over $\mathbb{Z}$ in [PFR](https://github.com/teorth/pfr).
-- The container theorem for sumsets of Campos (Theorem 4.2 of the paper) is
-  `SumsetContainers.exists_containers`, from the repository ContainersForSumsets.
-- Theorem 1.1 of Fox–Luo–Pham–Zhou (Theorem 5.7 of the paper) is
-  `LargeSumsetsFromSubsets.exists_subset_card_add_ge`, from the repository
-  LargeSumsetsFromSubsets.
-- The theorem of Jing and Mudgal (Theorem 5.1 of the paper) is not used. The paper needs it for
-  sets of small rank in the proof of Theorem 2.4. Here that case is
-  `CountingDoubling.exists_subset_card_add_ge_of_le_rank`, proved from Theorem 2 of Bollobás,
-  Leader and Tiba, *Large sumsets from medium-sized subsets*, in LargeSumsetsFromSubsets, and from
-  the asymmetric form of Freiman's lemma of I. Z. Ruzsa, *Sum of sets in several dimensions*,
-  Combinatorica 14 (1994), 485–490, in the repository SumOfSetsInSeveralDimensions.
-- Chang's theorem is `ChangFreimanRuzsa.exists_twoProperGAP_of_small_sumset`: a finite set $X$ of
-  integers with $\left\lvert X + X\right\rvert \le \kappa \left\lvert X\right\rvert$ lies in a
-  $2$-proper progression with at most $e^{f(\kappa)} \left\lvert X\right\rvert$ points, where $f$ is
-  `changIntExponent`. The repository ChangFreimanRuzsa proves it with Chang's lemma on large spectra
-  from [APAP](https://github.com/YaelDillies/apap) and Minkowski's second theorem from [Tau
-  Ceti](https://github.com/TauCetiProject/TauCeti). `APAP` and `PFR` both declare
-  `Submodule.finrank`; ChangFreimanRuzsa does not import the modules of `APAP` that depend on it, so
-  it can be imported next to `PFR`.
+**Theorem 1.2** (`CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le`). Let $r \ge 1$
+and let $X$ be a finite subset of $\mathbb{Z}^d$ whose affine span over $\mathbb{R}$ has dimension
+at least $r$. If $\gamma > 4000 \log(2 r) / r$ and
+$\left\lvert X \right\rvert \ge r / (2 \gamma)$, then there is $T \subseteq X$ with
 
-[ChangFreimanRuzsa](https://github.com/gdahia/ChangFreimanRuzsa),
-[ContainersForSumsets](https://github.com/gdahia/ContainersForSumsets),
-[LargeSumsetsFromSubsets](https://github.com/gdahia/LargeSumsetsFromSubsets) and
-[SumOfSetsInSeveralDimensions](https://github.com/gdahia/SumOfSetsInSeveralDimensions) are Lake
-dependencies, each pinned to a commit in `lakefile.toml`. ContainersForSumsets is private for
-now.
+$$\left\lvert X + T \right\rvert \ge (1 - \gamma) (r + 1) \left\lvert X \right\rvert
+\quad \text{and} \quad \left\lvert T \right\rvert \le 12 \cdot 28^{204} r^{206},$$
 
-## Constants
+where $\log$ is the natural logarithm.
 
-| Name | Value | Role |
-| --- | --- | --- |
-| `alpha` | `1 / 2000` | $m \le k^{1 + \alpha}$ in Theorem 1.1 |
-| `mainError k` | `max (upperError k) (lowerError k)` | $\varepsilon(k)$ in Theorem 1.1 |
-| `fewTranslatesThreshold` | `4000` | $\gamma > 4000 \log(2r) / r$ in Theorem 1.2 |
-| `fewTranslatesConst`, `fewTranslatesExp` | `12 * 28 ^ 204`, `206` | $\left\lvert T\right\rvert \le 12 \cdot 28^{204} r^{206}$ in Theorem 1.2 |
-| `smallRankTranslates r γ` | `⌊bltSampleConst (2 * max (2 * (r + 1)) 1) (min (γ / 16) 1 / 2)⌋₊ + 1 + r` | $\left\lvert T\right\rvert$ for sets of rank at least $r$, in place of the theorem of Jing and Mudgal |
-| `translateFactor γ` | the largest `smallRankTranslates r γ` for $r \le 128 \cdot 4000^2 / \gamma^2$, or `1` | number of translates for small rank in Theorem 2.4 |
-| `supsatConst γ` | `γ / (8 * translateFactor γ * fewTranslatesConst)` | $c(\gamma)$ in Theorem 2.4 |
-| `containersConst γ`, `containersExp` | `2 ^ 17 / (supsatConst γ * γ)`, `208` | $M(\gamma)$ and $C$ in Theorem 3.1 |
-| `ChangFreimanRuzsa.changIntExponent κ` | at most `10 ^ 59 * κ ^ 20` | $f(\kappa)$ in the bound $\left\lvert P\right\rvert \le e^{f(\kappa)} \left\lvert X\right\rvert$ of Chang's theorem |
-| `boxSize k m` | `⌊exp (changIntExponent (max 2 (m / k))) * k⌋₊` | side $s$ of the box in Definition 2.1 |
+[Challenge.lean](CountingSetsWithGivenDoublingViaDimensionPalomar/Challenge.lean) contains these two
+statements in terms of Mathlib, under the library names with a prime and with `sorry` placeholders.
+[Solution.lean](CountingSetsWithGivenDoublingViaDimensionPalomar/Solution.lean) proves each
+statement by the library theorem. The library and the solution contain no `sorry`, and the theorems
+depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
-`LargeSumsetsFromSubsets.bltSampleConst` is the constant of Theorem 2 of Bollobás, Leader and
-Tiba. It is defined through the arithmetic removal lemma, whose constant is a multiple of
-Mathlib's `triangleRemovalBound`. So `supsatConst γ` and `containersConst γ` are explicit, but
-they are of tower type in $1 / \gamma$.
+## Files
 
-## Layout
-
-- `Challenge.lean` states Theorems 1.1, 1.2, 2.4 and 7.1 in terms of Mathlib; `Solution.lean`
-  proves them from the library. `comparator.json` lists what `lake comparator` compares.
-- `CountingSetsWithGivenDoublingViaDimension/` is the library:
-
-| Module | Contents |
+| Files in `CountingSetsWithGivenDoublingViaDimension/` | Contents |
 | --- | --- |
-| `Defs`, `Rank` | $\Lambda_{n,k,m}$, $\lambda_{k,m}(d)$, rank |
-| `Freiman/` | Appendix B, Freiman's lemma, plain and weighted, and Ruzsa's asymmetric form for subsets of $\mathbb{Z}^d$ |
-| `Translates/` | three translates, fibres (Propositions 5.3 and 5.5), weak PFR, Theorem 1.2, disjoint translates outside a sumset of small rank, few translates for sets of bounded rank |
-| `Supersaturation` | Theorem 2.4 |
-| `Containers/` | Lemmas 4.1 and 4.3, Theorem 3.1 |
-| `FreimanTheorem` | Theorem 3.2, from Chang's theorem |
-| `AffineMaps`, `DimDoubling`, `Binomial` | Lemmas 3.3 and 3.4, Appendix A |
-| `LowerBound` | Theorem 7.1 |
-| `Main/` | the reduction to $\mathbb{Z}^d$, the parameters, both bounds, Theorem 1.1 |
+| `Rank/` | The dimension of the affine span, and subsets whose rank is robust |
+| `FreimanLemma/` | Freiman's lemma, with weights and for two different sets |
+| `AffineImages.lean` | The number of affine images of a set of full rank in an interval |
+| `SumsetFamily/` | The family of Theorem 1.1, its extremal construction and the binomial estimates |
+| `Translates/` | Large sumsets from few translates |
+| `Supersaturation.lean` | Sets that contain most sums of a set of robust rank |
+| `Containers/` | Containers for sets of full rank with a small sumset |
+| `FreimanTheorem.lean` | Freiman's theorem with a model of full rank |
+| `Count/` | The reduction to sets of full rank, the error term and both bounds for the count |
+| `Nat.lean` | Theorem 1.1 |
+| `Int.lean` | Theorem 1.2 |
 
-- `paper/` holds the arXiv source; `formalization.yaml` the registry metadata.
-
-All files use the module system: `public import` for what statements mention, `import` for what
-only proofs use. Proofs use the default heartbeat limit.
+[docs/coverage.md](docs/coverage.md) lists the Lean name of each numbered result of the paper and
+the differences from the paper. [formalization.yaml](formalization.yaml) records the sources, the
+dependencies, the scope, and the use of AI coding agents.
 
 ## Verification
 
-`Challenge.lean` states Theorems 1.1, 1.2, 2.4 and 7.1 of the paper as
-`CountingDoubling.exists_card_sumsetFamily_bounds`, `CountingDoubling.exists_card_add_ge_of_rank`,
-`CountingDoubling.exists_le_card_of_robust_rank` and `CountingDoubling.sum_le_card_sumsetFamily`,
-together with the definitions they use: `sumsetFamily`, `progLength`, `dims`, `mainSum`,
-`affineRank`, `toReal` and `rank`, and the constants `alpha`, `fewTranslatesThreshold`,
-`fewTranslatesConst` and `fewTranslatesExp`. The error $\varepsilon(k)$ of Theorem 1.1 and the
-constant $c_0$ of Theorem 2.4 are existential. It imports Mathlib alone and leaves the four
-proofs as `sorry`. `Solution.lean` proves the same declarations from the library, whose
-`Defs.lean`, `Rank.lean`, `Main/Parameters.lean` and `Translates/FewTranslates.lean` give the
-same definitions.
+`Challenge.lean` imports only Mathlib. It contains the two theorems above with a prime and with
+`sorry`, and no definitions. `comparator.json` names these two theorems,
+`CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge` and
+`CountingSetsWithGivenDoublingViaDimensionPalomar.Solution` as the modules to compare, and
+`propext`, `Classical.choice` and `Quot.sound` as the permitted axioms.
 
-`comparator.json` sets up the comparison of the two modules: it names the four theorems and
-permits only the axioms `propext`, `Quot.sound` and `Classical.choice`. A comparator checks that
-each declaration in `Solution` has the same statement as in `Challenge` and that its proof uses
-no other axioms.
+## Build
 
-## Build and checks
+The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
+`lake-manifest.json`.
 
-```text
+```sh
 lake exe cache get
 lake build
-python3 scripts/check-lean-sources.py
-ruby scripts/validate-formalization.rb
-./scripts/verify-comparator.sh
 ```
 
-Lean and Mathlib are pinned to `v4.35.0-rc4`. `verify-comparator.sh` needs Linux with `bwrap`.
-Submissions go through <https://submit.palomar-registry.org/>.
+The default build includes the library and the solution. `lake build Challenge` builds the
+challenge, whose `sorry` warnings are expected.
+
+CI also runs `scripts/check-lean-sources.py`, `scripts/validate-formalization.rb` and
+`scripts/verify-comparator.sh`. The last one needs Linux with `bwrap`.

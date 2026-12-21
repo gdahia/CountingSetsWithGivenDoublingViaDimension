@@ -4,21 +4,18 @@ version: "v0.4"
 project:
   name: "Counting sets with given doubling via dimension"
   description: >-
-    Formalization of Campos, Dahia and Marciano's count, up to a factor 2^o(k), of the
-    k-subsets A of {1, ..., n} with |A + A| <= m, for m <= n/4 and m <= k^(1 + alpha). It
-    includes their Freiman's lemma via few translates, the supersaturation and container
-    theorems for full rank sets, the full rank version of Freiman's theorem, and the lower
-    bound construction, with explicit constants. The statements have no hypotheses beyond
-    those of the paper: the cited results are proved here or in the projects this one builds
-    on. The theorem of Jing and Mudgal is replaced by an argument from Theorem 2 of
-    Bollobás-Leader-Tiba and Ruzsa's asymmetric form of Freiman's lemma.
+    Lean 4 formalization of the main results of Campos, Dahia and Marciano on counting sets with
+    given doubling. For m ≤ n/4 and m ≤ k^(1 + 1/2000), the number of k-subsets A of {1, ..., n}
+    with |A + A| ≤ m is 2^o(k) times a sum, over the dimensions d allowed by Freiman's lemma, of
+    n^(d + 1) times a binomial coefficient. The second result is Freiman's lemma via few
+    translates: if a finite set X in ℤ^d has rank at least r, γ > 4000 log(2r)/r and
+    |X| ≥ r/(2γ), then some T ⊆ X with at most 12 · 28^204 r^206 elements satisfies
+    |X + T| ≥ (1 - γ)(r + 1)|X|.
   authors:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
   license: "Apache-2.0"
   responsible_maintainers:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
 
 classification:
   arxiv: ["math.CO", "math.NT"]
@@ -34,7 +31,9 @@ sources:
     type: "paper"
     location: "https://arxiv.org/abs/2609.05384v2"
     relationship: "formalizes"
-    note: "The TeX source is in paper/ and keeps its original copyright."
+    note: >-
+      Theorems 1.1 and 1.2. See fidelity.divergences for the differences from the paper. The TeX
+      source is in paper/ and keeps its original copyright.
     license: "unknown"
     author_endorsement: "participated"
   - title: "A polynomial bound in Freiman's theorem"
@@ -44,27 +43,15 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Used for sets of integers with a 2-proper progression, as in Green and Tao,
-      Compressions, convex geometry and the Freiman-Bilu theorem, Proposition 1.3, with a
-      weaker polynomial budget: the progression has at most exp(10^59 kappa^20) |X| points.
-      The proof is in ChangFreimanRuzsa.
-  - title: "Kemperman's inequality and Freiman's lemma via few translates"
-    authors:
-      - "Yifan Jing"
-      - "Akshat Mudgal"
-    id: "https://arxiv.org/abs/2307.03066"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      The paper uses Theorem 1.2 for sets of small rank in the proof of its Theorem 2.4. The
-      formalization does not use it; see fidelity.divergences.
+      The proof of Theorem 1.1 uses Chang's theorem for sets of integers, with a 2-proper
+      progression.
   - title: "On the number of sets with a given doubling constant"
     authors:
       - "Marcelo Campos"
     id: "https://doi.org/10.1007/s11856-020-1986-z"
     type: "paper"
     relationship: "background"
-    note: "Theorem 4.2, the container theorem for sumsets, is proved in ContainersForSumsets."
+    note: "The proof of Theorem 1.1 uses the container theorem for sumsets of this paper."
   - title: "Large sumsets from small subsets"
     authors:
       - "Béla Bollobás"
@@ -72,8 +59,10 @@ sources:
       - "Marius Tiba"
     id: "https://doi.org/10.1007/s11856-025-2736-z"
     type: "paper"
-    relationship: "independently-proves"
-    note: "Theorem 1, by a different and shorter argument."
+    relationship: "background"
+    note: >-
+      The proof of Theorem 1.2 uses Theorem 1 of this paper, which is proved here by a different
+      argument.
   - title: "Large sumsets from medium-sized subsets"
     authors:
       - "Béla Bollobás"
@@ -83,8 +72,8 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Theorem 2 is proved in LargeSumsetsFromSubsets. It is used, with Ruzsa's lemma, for sets
-      of small rank in the proof of Theorem 2.4, in place of the theorem of Jing and Mudgal.
+      The proof of Theorem 1.1 uses Theorem 2 of this paper for sets of small rank, where the
+      source uses a theorem of Jing and Mudgal.
   - title: "Sum of sets in several dimensions"
     authors:
       - "Imre Z. Ruzsa"
@@ -92,9 +81,8 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Combinatorica 14 (1994), 485-490. The asymmetric form of Freiman's lemma is proved in
-      SumOfSetsInSeveralDimensions and used for sets of small rank in the proof of
-      Theorem 2.4.
+      The proof of Theorem 1.1 uses the asymmetric form of Freiman's lemma of this paper for sets
+      of small rank.
   - title: "Small subsets with large sumset: beyond the Cauchy-Davenport bound"
     authors:
       - "Jacob Fox"
@@ -104,48 +92,48 @@ sources:
     id: "https://doi.org/10.1017/s0963548324000014"
     type: "paper"
     relationship: "background"
-    note: "Theorem 1.1, with the constant 1/14, is proved in LargeSumsetsFromSubsets."
+    note: >-
+      The proof of Theorem 1.2 uses Theorem 1.1 of this paper, which is proved here with the
+      constant 1/14.
 
 related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: >-
+      The statements use Mathlib's pointwise sums of finite sets, binomial coefficients, real
+      powers and affine spans. The proofs also use its linear algebra, convexity and real
+      analysis.
   - id: "https://github.com/teorth/pfr"
     relationship: "builds-on"
-    note: "Source of the weak polynomial Freiman-Ruzsa theorem over the integers."
+    note: >-
+      The proof of Theorem 1.2 uses its weak polynomial Freiman-Ruzsa theorem over the integers.
+      PFR declares Submodule.finrank, as does APAP, a dependency of ChangFreimanRuzsa, and
+      MeasureTheory.Measure.support, as does Mathlib. The library imports PFR and
+      ChangFreimanRuzsa privately in different modules, and a file outside the module system
+      that imports the library or Solution.lean fails to load.
   - id: "https://github.com/gdahia/ChangFreimanRuzsa"
     relationship: "builds-on"
-    note: >-
-      Source of Chang's theorem for sets of integers, with a progression of size linear in
-      the size of the set. A Lake dependency pinned to a commit in lakefile.toml. It
-      adapts the proof for subsets of ZMod q of
-      https://github.com/gdahia/DenseSetsWithoutLargeSumsets, with Chang's lemma on large
-      spectra from https://github.com/YaelDillies/apap and Minkowski's second theorem from
-      https://github.com/TauCetiProject/TauCeti, and it can be imported next to PFR.
+    note: "The proof of Theorem 1.1 uses its version of Chang's theorem for sets of integers."
   - id: "https://github.com/gdahia/ContainersForSumsets"
     relationship: "builds-on"
-    note: >-
-      Source of the container theorem for sumsets, Theorem 4.2 of Campos, for finite subsets
-      of an abelian group. A Lake dependency, private for now.
-  - id: "https://github.com/gdahia/LargeSumsetsFromSubsets"
+    note: "The proof of Theorem 1.1 uses its container theorem for sumsets in abelian groups."
+  - id: "https://github.com/gdahia/LargeSumsetsFromMediumSizedSubsets"
     relationship: "builds-on"
     note: >-
-      Source of Theorem 2 of Bollobás, Leader and Tiba, Large sumsets from medium-sized
-      subsets, and of Theorem 1.1 of Fox, Luo, Pham and Zhou. A Lake dependency, private for
-      now.
+      The proof of Theorem 1.1 uses its version of Theorem 2 of Bollobás, Leader and Tiba, Large
+      sumsets from medium-sized subsets, for sets of small rank.
   - id: "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
     relationship: "builds-on"
     note: >-
-      Source of Ruzsa's asymmetric form of Freiman's lemma for finite subsets of R^D. A Lake
-      dependency, private for now.
+      The proof of Theorem 1.1 uses its version of Ruzsa's asymmetric form of Freiman's lemma for
+      sets of small rank.
 
 status:
   scope: >-
-    All results proved in the paper; see docs/coverage.md. No statement takes a cited theorem
-    as a hypothesis. Freiman's lemma and Theorem 1 of Bollobás-Leader-Tiba are proved here.
-    Weak PFR over the integers is proved in PFR, Chang's theorem for sets of integers in
-    ChangFreimanRuzsa, the container theorem for sumsets of Campos in ContainersForSumsets,
-    Theorem 1.1 of Fox-Luo-Pham-Zhou and Theorem 2 of Bollobás-Leader-Tiba on medium-sized
-    subsets in LargeSumsetsFromSubsets, and Ruzsa's asymmetric form of Freiman's lemma in
-    SumOfSetsInSeveralDimensions. The theorem of Jing and Mudgal is not formalized and not
-    used.
+    Theorems 1.1 and 1.2 of Campos, Dahia and Marciano. Challenge.lean states these two theorems
+    in terms of Mathlib. No statement takes a cited theorem as a hypothesis. The sorry counts
+    refer to the library and Solution.lean; Challenge.lean has two placeholders, one for each
+    theorem.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -153,81 +141,72 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5"]
+      models: ["Claude Opus 5.5", "Claude Opus 5.6"]
       framework: "Claude Code"
       tool_setup: "Lean 4, Mathlib, shell, the arXiv sources of the paper and of the cited papers."
       cost:
-        wall_time: "one session"
+        wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        One instruction to formalize every result proved in the paper with explicit
-        constants, one pointing to DenseSetsWithoutLargeSumsets for Chang's theorem, one
-        asking to use Minkowski's second theorem from Tau Ceti and to import APAP, one
-        moving Chang's theorem to ChangFreimanRuzsa, and one asking to take the container
-        theorem for sumsets from ContainersForSumsets, to replace the theorem of Jing and
-        Mudgal by the theorem of Bollobás, Leader and Tiba combined with Ruzsa's lemma, and
-        to move the theorem of Fox, Luo, Pham and Zhou to LargeSumsetsFromSubsets. Later, one
-        instruction to use the bound linear in |X| that ChangFreimanRuzsa now proves for sets
-        of integers.
+        Eight instructions in turn. The first asked the agent to formalize every result proved in
+        the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
+        Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
+        and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
+        it to take the container theorem for sumsets from ContainersForSumsets, to replace the
+        theorem of Jing and Mudgal by the theorem of Bollobás, Leader and Tiba combined with
+        Ruzsa's lemma, and to move the theorem of Fox, Luo, Pham and Zhou to a separate
+        repository. The sixth asked it to use the bound linear in |X| that ChangFreimanRuzsa had
+        come to prove for sets of integers. The seventh asked it to update to the latest stable
+        Lean toolchain, to use the public ContainersForSumsets and
+        LargeSumsetsFromMediumSizedSubsets repositories, and to prove the theorem of Fox, Luo,
+        Pham and Zhou in this repository. The eighth asked it to adjust the project to the
+        author's standards for Lean formalizations and Palomar submissions. During this task the
+        author chose Theorems 1.1 and 1.2 as the results to present, and asked for statements
+        without definitions of their own.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
-    informal proofs and delegated the proofs of individual modules to subagents. Every proof
-    is checked by Lean.
+    informal proofs and delegated the proofs of individual modules to subagents. For the seventh
+    instruction it moved the project to Lean and Mathlib v4.37.1, proved Theorem 1.1 of Fox, Luo,
+    Pham and Zhou in Translates/LargeDoubling.lean, and adapted the full rank version of
+    Freiman's theorem to the progressions of the current ChangFreimanRuzsa. In the restyling that
+    followed, it reorganized the library by mathematical object and stage of the proof, rewrote
+    proofs and docstrings, made auxiliary results private, moved Challenge.lean and Solution.lean
+    into CountingSetsWithGivenDoublingViaDimensionPalomar/, and reduced them, the README and this
+    file to the two main theorems, stated with Mathlib alone. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    Theorem 1.1 is stated for k >= 2, with alpha = 1/2000 and an explicit sequence
-    mainError k -> 0 in place of o(1). Theorem 1.2 and Theorem 2.4 require r >= 1. The box
-    of Definition 2.1 and Theorem 3.2 has side exp(changIntExponent kappa) * k, in place of
-    exp(C_0 (sigma log sigma)^3) k^(2 sigma), where changIntExponent is the budget of
-    Chang's theorem in ChangFreimanRuzsa, at most 10^59 * kappa^20. Lemma 4.3 has two more
-    hypotheses, which the paper's proof uses. Appendix A takes binomial coefficients at the
-    floor of a real upper index and replaces "k large" by explicit inequalities. The
-    differences in the proofs, among them the replacement of the theorem of Jing and Mudgal
-    in the proof of Theorem 2.4, are listed in docs/coverage.md.
+    Theorem 1.1. The paper states it with a factor 2^o(k) and an absolute constant α > 0. The
+    formalization states: there is a sequence ε(k) tending to zero, independent of n and m, such
+    that the count is between 2^(-ε(k) k) and 2^(ε(k) k) times the sum, for α = 1/2000. It is
+    stated for k ≥ 2. For k = 1 the sum is empty and the count is not zero.
+
+    Theorem 1.2. The paper states it with one constant C, for γ > C log(2r)/r and with
+    |T| ≤ C r^C. The formalization states it with explicit constants, for γ > 4000 log(2r)/r and
+    with |T| ≤ 12 · 28^204 r^206. It is stated for r ≥ 1. The rank of X is written as the
+    dimension over ℝ of the direction of the affine span of X.
 
 review:
-  status: "not reviewed"
+  status: "unchecked"
   reviewers: []
-  notes: >-
-    No independent mathematical or formalization review. scripts/verify-comparator.sh,
-    run on Linux on 10 October 2026, accepted an earlier version, in which the theorems of
-    Jing-Mudgal and of Campos were hypotheses. It has not been run since Chang's theorem
-    moved to ChangFreimanRuzsa. On 13 October 2026 lake comparator was run on the present
-    version on macOS, without its sandbox. It accepted the solution with Lean's kernel, nanoda
-    and con-ron. A run without the sandbox is not a verdict.
+  notes: "Unreviewed"
 
 alignment:
   namespace: "CountingDoubling"
   statements:
     - source: "Theorem 1.1"
-      lean: "CountingDoubling.exists_card_sumsetFamily_bounds"
-      module: "Challenge"
+      lean: "CountingDoubling.exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le'"
+      module: "CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge"
       status: "proved"
-      note: "For k >= 2, with alpha = 1/2000. No cited theorem is a hypothesis."
+      note: "For k ≥ 2, with α = 1/2000."
     - source: "Theorem 1.2"
-      lean: "CountingDoubling.exists_card_add_ge_of_rank"
-      module: "Challenge"
+      lean: "CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le'"
+      module: "CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge"
       status: "proved"
-      note: >-
-        For r >= 1, with the explicit constants fewTranslatesThreshold = 4000,
-        fewTranslatesConst = 12 * 28^204 and fewTranslatesExp = 206 in place of C.
-    - source: "Theorem 2.4"
-      lean: "CountingDoubling.exists_le_card_of_robust_rank"
-      module: "Challenge"
-      status: "proved"
-      note: >-
-        For r >= 1, with the exponent C = fewTranslatesExp = 206. No cited theorem is a
-        hypothesis. The proof does not use the theorem of Jing and Mudgal, and the constant
-        c(gamma) is of tower type.
-    - source: "Theorem 7.1"
-      lean: "CountingDoubling.sum_le_card_sumsetFamily"
-      module: "Challenge"
-      status: "proved"
-      note: "As stated in the paper."
+      note: "For r ≥ 1, with explicit constants in place of C."
 
 acknowledgements: >-
-  Lean 4 and Mathlib; the PFR project of Terence Tao and collaborators; the APAP project of
-  Yaël Dillies and Bhavik Mehta; the Tau Ceti project; the Palomar registry template.
+  Lean 4 and Mathlib; the PFR project of Terence Tao and collaborators; the APAP project of Yaël
+  Dillies and Bhavik Mehta; the Tau Ceti project; the Palomar registry template.

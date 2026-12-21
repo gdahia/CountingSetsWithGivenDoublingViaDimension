@@ -5,19 +5,19 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Supersaturation
+public import CountingSetsWithGivenDoublingViaDimension.Translates.FewTranslates
 import ContainersForSumsets.Sumset.Containers
-import CountingSetsWithGivenDoublingViaDimension.Containers.Robust
-import CountingSetsWithGivenDoublingViaDimension.Containers.SizeOfY
-import CountingSetsWithGivenDoublingViaDimension.DimDoubling
-import CountingSetsWithGivenDoublingViaDimension.Freiman.Lemma
+import CountingSetsWithGivenDoublingViaDimension.Containers.ApproximateSumset
+import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
+import CountingSetsWithGivenDoublingViaDimension.Rank.Robust
+import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Dimension
 
 /-!
 # Containers for full rank sets with small sumset
 
-Theorem 3.1 of the paper: a small family of subsets of a host set `S ⊆ ℤ^d` contains every
-`k`-subset of `S` of full rank with sumset of size at most `m`, and each member has size at most
-`(1 + 5 * γ) * (m - (d - r) * k) / (r + 1)` for some `1 ≤ r ≤ d`.
+Theorem 3.1 of the paper: a small family of subsets of a finite set `S` in `Fin d → ℤ` contains
+every `k`-subset of `S` of full rank with sumset of size at most `m`, and each member has size at
+most `(1 + 5 * γ) * (m - (d - r) * k) / (r + 1)` for some `1 ≤ r ≤ d`.
 
 ## Main definitions
 
@@ -39,12 +39,14 @@ namespace CountingDoubling
 @[expose] def containersExp : ℕ := fewTranslatesExp + 2
 
 /-- The constant `M(γ)` in the bound on the number of containers. -/
-@[expose] noncomputable def containersConst (γ : ℝ) : ℝ :=
+noncomputable def containersConst (γ : ℝ) : ℝ :=
   2 ^ 17 / (supsatConst γ * γ)
 
+/-- The square of the parameter `ε` with which the containers for sumsets are applied. -/
 private noncomputable def epsSq (γ σ : ℝ) (d : ℕ) : ℝ :=
   supsatConst γ * γ / (2 * σ * d ^ containersExp)
 
+/-- The parameter `δ` of the robust subsets of the containers. -/
 private noncomputable def robustDelta (γ σ : ℝ) (d : ℕ) : ℝ :=
   γ / (σ * d ^ 2)
 
@@ -107,34 +109,33 @@ private lemma rpow_three_halves {L : ℝ} (hL : 0 ≤ L) : L ^ (3 / 2 : ℝ) = �
   rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hL]
   norm_num
 
-private lemma sqrt_div_pow_three_mul {m k : ℕ} (hk : (0 : ℝ) < k) (hσ : 0 ≤ (m : ℝ) / k) (L : ℝ) :
-    √(((m : ℝ) / k) ^ 3 * k * L ^ 3) = m / k * (√m * √(L ^ 3)) := by
-  rw [(by field_simp : ((m : ℝ) / k) ^ 3 * k * L ^ 3 = (m / k) ^ 2 * (m * L ^ 3)),
-    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hσ, Real.sqrt_mul (Nat.cast_nonneg m)]
+private lemma sqrt_div_pow_three_mul {m k : ℕ} (hk : (0 : ℝ) < k) (L : ℝ) :
+    √((m / k : ℝ) ^ 3 * k * L ^ 3) = m / k * (√m * √(L ^ 3)) := by
+  rw [(by field_simp : (m / k : ℝ) ^ 3 * k * L ^ 3 = (m / k) ^ 2 * (m * L ^ 3)),
+    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity), Real.sqrt_mul (Nat.cast_nonneg m)]
 
 private lemma exponent_eq {γ : ℝ} (hγ : 0 < γ) {m d k : ℕ} (hd : 1 ≤ d) (hk : 0 < k)
-    (hσ : 1 ≤ (m : ℝ) / k) {L : ℝ} (hL : 0 ≤ L) :
+    {L : ℝ} (hL : 0 ≤ L) :
     2 ^ 16 / epsSq γ (m / k) d * √m * L ^ (3 / 2 : ℝ) =
-      containersConst γ * d ^ containersExp * √(((m : ℝ) / k) ^ 3 * k * L ^ 3) := by
+      containersConst γ * d ^ containersExp * √((m / k : ℝ) ^ 3 * k * L ^ 3) := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hc := supsatConst_pos hγ
-  rw [rpow_three_halves hL, sqrt_div_pow_three_mul hk' (by linarith), epsSq, containersConst]
+  rw [rpow_three_halves hL, sqrt_div_pow_three_mul hk', epsSq, containersConst]
   field_simp
 
 private lemma le_card_of_bound {d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
     (hk : 80 * (d + 1) ^ 2 / γ ≤ k) : (640 : ℝ) ≤ k := by
-  have h : (640 : ℝ) ≤ 80 * (d + 1) ^ 2 / γ := by
-    rw [le_div_iff₀ hγ]
-    nlinarith [sq_nonneg (d : ℝ), (Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
-  exact h.trans hk
+  grw [← hk]
+  rw [le_div_iff₀ hγ]
+  nlinarith [sq_nonneg (d : ℝ), (Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
 
 private lemma doubling_sq_le {σ k L m : ℝ} (hk : 8 ≤ k) (hσ : 1 ≤ σ) (hm : m = σ * k)
     (hσL : σ ^ 2 ≤ L) (hL : L ≤ √m) : σ ^ 2 ≤ k / 2 := by
   have hL0 : 0 ≤ L := (sq_nonneg σ).trans hσL
   have hLm : L ^ 2 ≤ σ * k := by
-    rw [← hm, ← Real.sq_sqrt (by rw [hm]; nlinarith : 0 ≤ m)]
-    gcongr
+    grw [hL]
+    rw [hm, Real.sq_sqrt (by nlinarith)]
   have h4 : σ ^ 4 ≤ σ * k := by linarith [pow_le_pow_left₀ (sq_nonneg σ) hσL 2]
   have h3 : σ ^ 3 ≤ k := le_of_mul_le_mul_left (by linarith) (by linarith : (0 : ℝ) < σ)
   rcases le_or_gt 2 σ with h2 | h2
@@ -144,35 +145,34 @@ private lemma doubling_sq_le {σ k L m : ℝ} (hk : 8 ≤ k) (hσ : 1 ≤ σ) (h
 private lemma dims_of_card_eq {m d k : ℕ} (hk : 2 ≤ k) {B : Finset (Fin d → ℤ)} (hB : #B = k)
     (hBB : #(B + B) ≤ m) (hrank : rank B = d) :
     1 ≤ d ∧ d + 1 ≤ k ∧ (d + 1) * k ≤ m + (d + 1).choose 2 := by
-  have hdk : d + 1 ≤ k := by
-    have h := rank_add_one_le_card (X := B) (card_pos.1 (by grind))
-    rwa [hrank, hB] at h
-  have hF := add_one_mul_card_le_of_le_rank B hrank.ge
-  rw [hB] at hF
-  exact ⟨hrank ▸ one_le_rank (hB ▸ hk), hdk, hF.trans (by gcongr)⟩
+  have hdk := rank_add_one_le_card (X := B) (card_pos.1 (by grind))
+  have hF := add_one_mul_card_le_of_le_rank hrank.ge
+  exact ⟨hrank ▸ one_le_rank (hB ▸ hk), by grind, by grind⟩
 
-private lemma doubling_facts {m d k : ℕ} {γ L : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
-    (hσt : ((m : ℝ) / k) ^ 2 ≤ L) (htm : L ≤ √m) (hk : 80 * (d + 1) ^ 2 / γ ≤ k)
+private lemma doubling_bounds {m d k : ℕ} {γ L : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
+    (hσt : (m / k : ℝ) ^ 2 ≤ L) (htm : L ≤ √m) (hk : 80 * (d + 1) ^ 2 / γ ≤ k)
     {B : Finset (Fin d → ℤ)} (hB : #B = k) (hBB : #(B + B) ≤ m) (hrank : rank B = d) :
-    1 ≤ d ∧ (3 / 2 : ℝ) ≤ m / k ∧ (d : ℝ) ≤ m / k := by
+    1 ≤ d ∧ 3 / 2 ≤ (m / k : ℝ) ∧ d ≤ (m / k : ℝ) := by
   have hk640 := le_card_of_bound hγ hγ' hk
   have hk0 : (0 : ℝ) < k := by linarith
   obtain ⟨hd, hdk, hF⟩ := dims_of_card_eq (by exact_mod_cast (by linarith : (2 : ℝ) ≤ k)) hB hBB
     hrank
   have h3 : (3 * k : ℝ) ≤ 2 * m := by exact_mod_cast three_mul_le_two_mul hd hdk hF
-  have hσ : (3 / 2 : ℝ) ≤ m / k := by
+  have hσ : 3 / 2 ≤ (m / k : ℝ) := by
     rw [le_div_iff₀ hk0]
     linarith
   exact ⟨hd, hσ, dim_le_doubling hdk hF
     (doubling_sq_le (by linarith) (by linarith) (by field_simp) hσt htm)⟩
 
-private lemma lt_card_mul_log {m k : ℕ} {x L : ℝ} (hk : (0 : ℝ) < k) (hσ : 3 / 2 ≤ (m : ℝ) / k)
-    (hL : ((m : ℝ) / k) ^ 2 ≤ L) (hx : (k : ℝ) ≤ x) : (m : ℝ) < x * L := by
+private lemma lt_card_mul_log {m k : ℕ} {x L : ℝ} (hk : (0 : ℝ) < k) (hσ : 3 / 2 ≤ (m / k : ℝ))
+    (hL : (m / k : ℝ) ^ 2 ≤ L) (hx : k ≤ x) : m < x * L := by
   have hL0 : 0 ≤ L := (sq_nonneg _).trans hL
-  rw [(by field_simp : (m : ℝ) = m / k * k)]
-  refine (mul_lt_mul_of_pos_right (by nlinarith : (m : ℝ) / k < (m / k) ^ 2) hk).trans_le ?_
-  rw [mul_comm x]
-  gcongr
+  grw [← hx, ← hL]
+  rw [(by field_simp : (k : ℝ) * (m / k) ^ 2 = m / k * m)]
+  have hm : (0 : ℝ) < m := by
+    rw [le_div_iff₀ hk] at hσ
+    linarith
+  nlinarith
 
 private lemma hasRobustRank_one {d : ℕ} {δ : ℝ} (hδ : δ ≤ 1 / 2) {X : Finset (Fin d → ℤ)}
     (hX : (4 : ℝ) ≤ #X) : HasRobustRank δ 1 X := by
@@ -181,61 +181,61 @@ private lemma hasRobustRank_one {d : ℕ} {δ : ℝ} (hδ : δ ≤ 1 / 2) {X : F
   exact_mod_cast (by nlinarith : (2 : ℝ) ≤ #X')
 
 private lemma forty_mul_div_le {γ k x : ℝ} {d : ℕ} (hγ : 0 < γ) (hd : 1 ≤ d)
-    (hk : 80 * (d + 1) ^ 2 / γ ≤ k) (hkx : k ≤ x) : 40 * (((1 : ℕ) : ℝ) + 1) ^ 2 / γ ≤ x := by
-  refine le_trans ?_ (hk.trans hkx)
-  gcongr
-  nlinarith
+    (hk : 80 * (d + 1) ^ 2 / γ ≤ k) (hkx : k ≤ x) : 40 * (1 + 1) ^ 2 / γ ≤ x := by
+  grw [← hkx, ← hk, ← hd]
+  gcongr <;> norm_num
 
 private lemma epsSq_mul_le {γ σ : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) {d : ℕ} (hd : 1 ≤ d) (x : ℝ) :
-    epsSq γ σ d * x ^ 2 ≤
-      supsatConst γ * robustDelta γ σ d / ((1 : ℕ) : ℝ) ^ fewTranslatesExp * x ^ 2 := by
+    epsSq γ σ d * x ^ 2 ≤ supsatConst γ * robustDelta γ σ d * x ^ 2 := by
+  have h := two_mul_epsSq_le hγ hσ le_rfl hd
+  rw [Nat.cast_one, one_pow, div_one] at h
   gcongr
-  linarith [two_mul_epsSq_le hγ hσ le_rfl hd, epsSq_pos hγ hσ hd]
+  linarith [epsSq_pos hγ hσ hd]
 
 private lemma le_of_one_sub_mul_le {γ x y m : ℝ} (hγ' : γ < 1 / 8) (hx : 0 ≤ x)
-    (h : (1 - γ) * (((1 : ℕ) : ℝ) + 1) * x ≤ y) (hy : y ≤ m) : x ≤ m := by
-  push_cast at h
+    (h : (1 - γ) * (1 + 1) * x ≤ y) (hy : y ≤ m) : x ≤ m := by
   nlinarith
 
 private lemma card_container_le {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8) {m d k : ℕ}
-    (hd : 1 ≤ d) (hσ : 3 / 2 ≤ (m : ℝ) / k)
-    (hk : 80 * (d + 1) ^ 2 / γ ≤ k) {X Y : Finset (Fin d → ℤ)} (hkX : k ≤ #X) (hY : #Y ≤ m)
-    (hmiss : (#{b ∈ X ×ˢ X | b.1 + b.2 ∉ Y} : ℝ) ≤ epsSq γ (m / k) d * #X ^ 2) :
+    (hd : 1 ≤ d) (hσ : 3 / 2 ≤ (m / k : ℝ)) (hk : 80 * (d + 1) ^ 2 / γ ≤ k)
+    {X Y : Finset (Fin d → ℤ)} (hkX : k ≤ #X) (hY : #Y ≤ m)
+    (hmiss : #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) ≤ epsSq γ (m / k) d * #X ^ 2) :
     #X ≤ m := by
-  have hσ0 : (0 : ℝ) < m / k := by linarith
+  have hσ0 : 0 < (m / k : ℝ) := by linarith
   have hδγ := robustDelta_lt hγ hσ hd
   have hkX' : (k : ℝ) ≤ #X := by exact_mod_cast hkX
   have h := le_card_of_hasRobustRank hγ (by linarith) (robustDelta_pos hγ hσ0 hd) hδγ le_rfl
-    (forty_mul_div_le hγ hd hk hkX')
+    (by simpa using forty_mul_div_le hγ hd hk hkX')
     (hasRobustRank_one (by linarith) (by linarith [le_card_of_bound hγ hγ' hk]))
-    (hmiss.trans (epsSq_mul_le hγ hσ0 hd _))
+    (by simpa using hmiss.trans (epsSq_mul_le hγ hσ0 hd _))
+  rw [Nat.cast_one] at h
   exact_mod_cast le_of_one_sub_mul_le (m := (m : ℝ)) hγ' (Nat.cast_nonneg _) h (mod_cast hY)
 
 private lemma card_filter_missing_le {d : ℕ} {X X' Y : Finset (Fin d → ℤ)} (hX' : X' ⊆ X) :
-    #{p ∈ X' ×ˢ X' | p.1 + p.2 ∉ Y ∩ (X' + X')} ≤ #{b ∈ X ×ˢ X | b.1 + b.2 ∉ Y} := by
-  refine card_le_card ?_
-  intro p hp
+    #((X' ×ˢ X').filter fun (a, b) ↦ a + b ∉ Y ∩ (X' + X')) ≤
+      #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) := by
+  apply card_le_card
+  rintro ⟨a, b⟩ hp
   simp only [mem_filter, mem_product, mem_inter, not_and] at hp ⊢
   obtain ⟨⟨ha, hb⟩, hY⟩ := hp
   exact ⟨⟨hX' ha, hX' hb⟩, fun h ↦ hY h (add_mem_add ha hb)⟩
 
 private lemma sq_le_two_mul_sq {a x x' : ℝ} (ha : a ≤ 1 / 12) (hx : 0 ≤ x)
     (h : (1 - a) * x ≤ x') : x ^ 2 ≤ 2 * x' ^ 2 := by
-  have h1 : 11 / 12 * x ≤ x' := le_trans (by gcongr; linarith) h
+  have h1 : 11 / 12 * x ≤ x' := by nlinarith
   nlinarith
 
 private lemma missing_robust_le {γ σ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
     (hσ : 3 / 2 ≤ σ) {d : ℕ} (hd : 1 ≤ d) {X X' Y : Finset (Fin d → ℤ)} (hX' : X' ⊆ X)
     (hcard : (1 - robustDelta γ σ d * d) * #X ≤ #X') (hr : 1 ≤ rank X') (hrd : rank X' ≤ d)
-    (hmiss : (#{b ∈ X ×ˢ X | b.1 + b.2 ∉ Y} : ℝ) ≤ epsSq γ σ d * #X ^ 2) :
-    (#{p ∈ X' ×ˢ X' | p.1 + p.2 ∉ Y ∩ (X' + X')} : ℝ) ≤
+    (hmiss : #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) ≤ epsSq γ σ d * #X ^ 2) :
+    #((X' ×ˢ X').filter fun (a, b) ↦ a + b ∉ Y ∩ (X' + X')) ≤
       supsatConst γ * robustDelta γ σ d / rank X' ^ fewTranslatesExp * #X' ^ 2 := by
   have hσ0 : 0 < σ := by linarith
   have h2 : (#X : ℝ) ^ 2 ≤ 2 * #X' ^ 2 :=
     sq_le_two_mul_sq (by linarith [robustDelta_mul_le hγ hσ hd]) (Nat.cast_nonneg _) hcard
-  linarith [(mod_cast card_filter_missing_le hX' :
-      (#{p ∈ X' ×ˢ X' | p.1 + p.2 ∉ Y ∩ (X' + X')} : ℝ) ≤ #{b ∈ X ×ˢ X | b.1 + b.2 ∉ Y}),
-    mul_le_mul_of_nonneg_left h2 (epsSq_pos hγ hσ0 hd).le,
+  grw [card_filter_missing_le hX']
+  linarith [mul_le_mul_of_nonneg_left h2 (epsSq_pos hγ hσ0 hd).le,
     mul_le_mul_of_nonneg_right (two_mul_epsSq_le hγ hσ0 hr hrd) (sq_nonneg (#X' : ℝ))]
 
 private lemma le_sub_mul_and_le_one_add_mul {γ m k d r : ℝ} (hγ : 0 < γ) (hk : 0 < k)
@@ -267,22 +267,21 @@ private lemma exists_robust_subset_of_rank_eq {γ σ : ℝ} (hγ : 0 < γ) (hγ'
     ∃ X' ⊆ X, HasRobustRank (robustDelta γ σ d) (rank X') X' ∧
       (1 - robustDelta γ σ d * d) * #X ≤ #X' ∧ (1 - γ) * #X ≤ #X' ∧ 1 ≤ rank X' ∧
       rank X' ≤ d := by
-  have hδd := robustDelta_mul_le hγ hσ hd
   obtain ⟨X', hX', hrob, hcard⟩ :=
     exists_robust_subset X (robustDelta_pos (σ := σ) hγ (by linarith) hd).le
   rw [hXrank] at hcard
-  have hXX' : (1 - γ) * #X ≤ #X' := le_trans (by gcongr; linarith) hcard
+  have hXX' : (1 - γ) * #X ≤ #X' := by nlinarith [robustDelta_mul_le hγ hσ hd]
   exact ⟨X', hX', hrob, hcard, hXX', one_le_rank (by exact_mod_cast (by nlinarith : (2 : ℝ) ≤ #X')),
     (rank_mono hX').trans hXrank.le⟩
 
 private lemma exists_card_container_le {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8) {m d k : ℕ}
-    (hd : 1 ≤ d) (hσ : 3 / 2 ≤ (m : ℝ) / k)
-    (hdσ : (d : ℝ) ≤ m / k) (hk : 80 * (d + 1) ^ 2 / γ ≤ k) {X Y B : Finset (Fin d → ℤ)}
+    (hd : 1 ≤ d) (hσ : 3 / 2 ≤ (m / k : ℝ)) (hdσ : d ≤ (m / k : ℝ))
+    (hk : 80 * (d + 1) ^ 2 / γ ≤ k) {X Y B : Finset (Fin d → ℤ)}
     (hB : #B = k) (hBB : #(B + B) ≤ m) (hBrank : rank B = d) (hBX : B ⊆ X) (hYB : Y ⊆ B + B)
     (hY : #Y ≤ m)
-    (hmiss : (#{b ∈ X ×ˢ X | b.1 + b.2 ∉ Y} : ℝ) ≤ epsSq γ (m / k) d * #X ^ 2) :
-    ∃ r ∈ Icc 1 d, (#X : ℝ) ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
-  have hσ0 : (0 : ℝ) < m / k := by linarith
+    (hmiss : #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) ≤ epsSq γ (m / k) d * #X ^ 2) :
+    ∃ r ∈ Icc 1 d, #X ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
+  have hσ0 : 0 < (m / k : ℝ) := by linarith
   have hkX : k ≤ #X := hB.ge.trans (card_le_card hBX)
   have hXrank : rank X = d :=
     le_antisymm (by simpa using rank_le_card_index X) (hBrank.ge.trans (rank_mono hBX))
@@ -298,76 +297,74 @@ private lemma exists_card_container_le {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 
     (by exact_mod_cast hr) (by exact_mod_cast hrd) hdσ hXX' h1 h2⟩
 
 private lemma exists_pairs {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
-    {S : Finset (Fin d → ℤ)} (hσt : ((m : ℝ) / k) ^ 2 ≤ log #S) (hk : 0 < k) (hd : 1 ≤ d)
-    (hσ : 3 / 2 ≤ (m : ℝ) / k) :
+    {S : Finset (Fin d → ℤ)} (hσt : (m / k : ℝ) ^ 2 ≤ log #S) (hk : 0 < k) (hd : 1 ≤ d)
+    (hσ : 3 / 2 ≤ (m / k : ℝ)) :
     ∃ 𝒜 : Finset (Finset (Fin d → ℤ) × Finset (Fin d → ℤ)),
-      (#𝒜 : ℝ) ≤ exp (containersConst γ * d ^ containersExp *
-        √(((m : ℝ) / k) ^ 3 * k * log #S ^ 3)) ∧
-      (∀ p ∈ 𝒜, p.1 ⊆ S ∧ p.2 ⊆ S + S) ∧
-      (∀ J ⊆ S, ∀ I : Finset (Fin d → ℤ), J + J ⊆ I → #I ≤ m → ∃ p ∈ 𝒜, p.2 ⊆ I ∧ J ⊆ p.1) ∧
-      ∀ p ∈ 𝒜, #p.2 ≤ m ∧ (k ≤ #p.1 →
-        (#{b ∈ p.1 ×ˢ p.1 | b.1 + b.2 ∉ p.2} : ℝ) ≤ epsSq γ (m / k) d * #p.1 ^ 2) := by
+      #𝒜 ≤ exp (containersConst γ * d ^ containersExp * √((m / k : ℝ) ^ 3 * k * log #S ^ 3)) ∧
+      (∀ X T, (X, T) ∈ 𝒜 → X ⊆ S ∧ #T ≤ m ∧ (k ≤ #X →
+        #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ T) ≤ epsSq γ (m / k) d * #X ^ 2)) ∧
+      ∀ J ⊆ S, ∀ I : Finset (Fin d → ℤ), J + J ⊆ I → #I ≤ m →
+        ∃ X T, (X, T) ∈ 𝒜 ∧ T ⊆ I ∧ J ⊆ X := by
   have hL0 : 0 ≤ log #S := (sq_nonneg _).trans hσt
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have he := epsSq_pos hγ (by linarith : (0 : ℝ) < m / k) hd
+  have he := epsSq_pos hγ (by linarith : 0 < (m / k : ℝ)) hd
   have hε : √(epsSq γ (m / k) d) < 1 / 4 := by
     rw [Real.sqrt_lt' (by norm_num)]
-    linarith [epsSq_lt hγ hγ' (by linarith : (1 : ℝ) ≤ m / k) hd]
-  obtain ⟨𝒜, hcard, hsub, hcover, hsize⟩ :=
-    SumsetContainers.exists_containers m S (Real.sqrt_pos.2 he) hε
-  simp only [Real.sq_sqrt he.le] at hcard hsize
-  rw [exponent_eq hγ hd hk (by linarith) hL0] at hcard
-  refine ⟨𝒜, hcard, hsub, hcover, ?_⟩
-  intro p hp
-  obtain ⟨hp₂, hp₁⟩ := hsize p hp
-  refine ⟨hp₂, ?_⟩
-  intro hkp
-  exact hp₁.resolve_left (not_le.2 (lt_card_mul_log hk' hσ hσt (by exact_mod_cast hkp)))
+    linarith [epsSq_lt hγ hγ' (by linarith : 1 ≤ (m / k : ℝ)) hd]
+  obtain ⟨𝒜, hcard, hprop, hcover⟩ :=
+    SumsetContainers.exists_family_card_le_exp_forall_exists_subset m S (Real.sqrt_pos.2 he) hε
+  simp only [Real.sq_sqrt he.le] at hcard hprop
+  rw [exponent_eq hγ hd hk hL0] at hcard
+  refine ⟨𝒜, hcard, ?_, hcover⟩
+  intro X T hXT
+  obtain ⟨hX, -, hT, hmiss⟩ := hprop X T hXT
+  refine ⟨hX, hT, ?_⟩
+  intro hkX
+  exact hmiss.resolve_left (not_le.2 (lt_card_mul_log hk' hσ hσt (by exact_mod_cast hkX)))
 
 private lemma exists_containers_of_doubling {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
-    {S : Finset (Fin d → ℤ)} (hσt : ((m : ℝ) / k) ^ 2 ≤ log #S)
-    (hk : 80 * (d + 1) ^ 2 / γ ≤ k) (hd : 1 ≤ d) (hσ : 3 / 2 ≤ (m : ℝ) / k)
-    (hdσ : (d : ℝ) ≤ m / k) :
+    {S : Finset (Fin d → ℤ)} (hσt : (m / k : ℝ) ^ 2 ≤ log #S)
+    (hk : 80 * (d + 1) ^ 2 / γ ≤ k) (hd : 1 ≤ d) (hσ : 3 / 2 ≤ (m / k : ℝ))
+    (hdσ : d ≤ (m / k : ℝ)) :
     ∃ 𝒳 : Finset (Finset (Fin d → ℤ)),
-      (#𝒳 : ℝ) ≤ exp (containersConst γ * d ^ containersExp *
-        √(((m : ℝ) / k) ^ 3 * k * log #S ^ 3)) ∧
+      #𝒳 ≤ exp (containersConst γ * d ^ containersExp * √((m / k : ℝ) ^ 3 * k * log #S ^ 3)) ∧
       (∀ X ∈ 𝒳, X ⊆ S) ∧
       (∀ B ⊆ S, #B = k → #(B + B) ≤ m → rank B = d → ∃ X ∈ 𝒳, B ⊆ X) ∧
-      ∀ X ∈ 𝒳, ∃ r ∈ Icc 1 d, (#X : ℝ) ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
+      ∀ X ∈ 𝒳, ∃ r ∈ Icc 1 d, #X ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
   classical
   have hk0 : 0 < k := by exact_mod_cast (by linarith [le_card_of_bound hγ hγ' hk] : (0 : ℝ) < k)
-  obtain ⟨𝒜, hcard, hsub, hcover, hsize⟩ := exists_pairs hγ hγ' hσt hk0 hd hσ
-  refine ⟨({p ∈ 𝒜 | ∃ B ⊆ S, #B = k ∧ #(B + B) ≤ m ∧ rank B = d ∧ B ⊆ p.1 ∧ p.2 ⊆ B + B}).image
-    Prod.fst, ?_, ?_, ?_, ?_⟩
-  · exact le_trans (by exact_mod_cast card_image_le.trans (card_filter_le _ _)) hcard
+  obtain ⟨𝒜, hcard, hprop, hcover⟩ := exists_pairs hγ hγ' hσt hk0 hd hσ
+  refine ⟨(𝒜.filter fun (X, T) ↦ ∃ B ⊆ S, #B = k ∧ #(B + B) ≤ m ∧ rank B = d ∧ B ⊆ X ∧
+    T ⊆ B + B).image Prod.fst, ?_, ?_, ?_, ?_⟩
+  · grw [card_image_le, card_filter_le]
+    exact hcard
   · intro X hX
-    obtain ⟨p, hp, rfl⟩ := mem_image.1 hX
-    obtain ⟨hp, -⟩ := mem_filter.1 hp
-    obtain ⟨hpS, -⟩ := hsub p hp
-    exact hpS
+    obtain ⟨⟨X, T⟩, hXT, rfl⟩ := mem_image.1 hX
+    obtain ⟨hXT, -⟩ := mem_filter.1 hXT
+    obtain ⟨hXS, -⟩ := hprop X T hXT
+    exact hXS
   · intro B hBS hB hBB hr
-    obtain ⟨p, hp, hpI, hJp⟩ := hcover B hBS (B + B) subset_rfl hBB
-    exact ⟨p.1, mem_image_of_mem _ (mem_filter.2 ⟨hp, B, hBS, hB, hBB, hr, hJp, hpI⟩), hJp⟩
+    obtain ⟨X, T, hXT, hTB, hBX⟩ := hcover B hBS (B + B) subset_rfl hBB
+    exact ⟨X, mem_image.2 ⟨(X, T), mem_filter.2 ⟨hXT, B, hBS, hB, hBB, hr, hBX, hTB⟩, rfl⟩, hBX⟩
   · intro X hX
-    obtain ⟨p, hp, rfl⟩ := mem_image.1 hX
-    obtain ⟨hp, B, -, hB, hBB, hr, hBp, hpB⟩ := mem_filter.1 hp
-    obtain ⟨hY, hmiss⟩ := hsize p hp
-    exact exists_card_container_le hγ hγ' hd hσ hdσ hk hB hBB hr hBp hpB hY
-      (hmiss (hB.ge.trans (card_le_card hBp)))
+    obtain ⟨⟨X, T⟩, hXT, rfl⟩ := mem_image.1 hX
+    obtain ⟨hXT, B, -, hB, hBB, hr, hBX, hTB⟩ := mem_filter.1 hXT
+    obtain ⟨-, hT, hmiss⟩ := hprop X T hXT
+    exact exists_card_container_le hγ hγ' hd hσ hdσ hk hB hBB hr hBX hTB hT
+      (hmiss (hB.ge.trans (card_le_card hBX)))
 
-/-- **Theorem 3.1** (containers), with `σ = m / k` and `t = |S|`. -/
-theorem exists_containers {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
-    {S : Finset (Fin d → ℤ)} (hσt : ((m : ℝ) / k) ^ 2 ≤ log #S) (htm : log #S ≤ √m)
+/-- **Theorem 3.1** (containers), with `σ = m / k` and `t = #S`. -/
+lemma exists_containers {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
+    {S : Finset (Fin d → ℤ)} (hσt : (m / k : ℝ) ^ 2 ≤ log #S) (htm : log #S ≤ √m)
     (hk : 80 * (d + 1) ^ 2 / γ ≤ k) :
     ∃ 𝒳 : Finset (Finset (Fin d → ℤ)),
-      (#𝒳 : ℝ) ≤ exp (containersConst γ * d ^ containersExp *
-        √(((m : ℝ) / k) ^ 3 * k * log #S ^ 3)) ∧
+      #𝒳 ≤ exp (containersConst γ * d ^ containersExp * √((m / k : ℝ) ^ 3 * k * log #S ^ 3)) ∧
       (∀ X ∈ 𝒳, X ⊆ S) ∧
       (∀ B ⊆ S, #B = k → #(B + B) ≤ m → rank B = d → ∃ X ∈ 𝒳, B ⊆ X) ∧
-      ∀ X ∈ 𝒳, ∃ r ∈ Icc 1 d, (#X : ℝ) ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
+      ∀ X ∈ 𝒳, ∃ r ∈ Icc 1 d, #X ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
   by_cases hex : ∃ B ⊆ S, #B = k ∧ #(B + B) ≤ m ∧ rank B = d
   · obtain ⟨B, -, hB, hBB, hr⟩ := hex
-    obtain ⟨hd, hσ, hdσ⟩ := doubling_facts hγ hγ' hσt htm hk hB hBB hr
+    obtain ⟨hd, hσ, hdσ⟩ := doubling_bounds hγ hγ' hσt htm hk hB hBB hr
     exact exists_containers_of_doubling hγ hγ' hσt hk hd hσ hdσ
   · exact ⟨∅, by simpa using exp_nonneg _, by simp,
       fun B hBS hB hBB hr ↦ (hex ⟨B, hBS, hB, hBB, hr⟩).elim, by simp⟩
