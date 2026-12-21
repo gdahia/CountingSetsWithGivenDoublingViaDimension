@@ -5,23 +5,31 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ChangFreimanRuzsa.Integers
-public import CountingSetsWithGivenDoublingViaDimension.Rank
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Combinatorics.Additive.FreimanHom
+import ChangFreimanRuzsa.Explicit
+import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # A full rank version of Freiman's theorem
 
-Theorem 3.2 of the paper: a finite set `A` of integers with small doubling is the image, under a
-Freiman isomorphism that is the restriction of an affine map, of a full rank subset `B` of a
-small box in `ℤ^d`.
+A finite set `A` of integers with small doubling is the image, under a Freiman isomorphism that is
+the restriction of an affine map, of a subset `B` of a small box in `Fin d → ℤ` with `rank B = d`.
 
-Chang's theorem puts `A` in a `2`-proper progression, whose coordinate map is a Freiman
-isomorphism onto a subset of a box. Projecting onto a suitable set of coordinates makes the image
-full rank. This replaces the change of basis of the paper, taken from Green and Hunter.
+Chang's theorem puts `A` in a `2`-proper progression, and the map sending a point of the progression
+to its coefficients is a Freiman isomorphism onto a subset of a box. Projecting onto a suitable set
+of coordinates makes the image full rank. This replaces the change of basis of the paper, taken from
+Green and Hunter.
+
+## Main definitions
+
+* `changExponent κ`: the exponent in the size bound of Chang's theorem for `2`-proper progressions.
 
 ## Main statements
 
-* `exists_full_rank_freiman_iso`: Theorem 3.2.
+* `changExponent_le`: `changExponent κ ≤ 10 ^ 59 * κ ^ 20` for `κ ≥ 2`.
+* `exists_rank_eq_isAddFreimanIso`: Theorem 3.2 of the paper.
 -/
 
 public section
@@ -30,6 +38,32 @@ open Finset Module ChangFreimanRuzsa
 open scoped Pointwise
 
 namespace CountingDoubling
+
+/-- The exponent in Chang's theorem for `2`-proper progressions: a finite set `X` of integers with
+`#(X + X) ≤ κ * #X`, where `κ ≥ 2`, lies in a `2`-proper progression with at most
+`Real.exp (changExponent κ) * #X` points. -/
+noncomputable def changExponent (κ : ℝ) : ℝ :=
+  2 * 10 ^ 11 * κ ^ 2 * (1 + Real.log κ) ^ 3 + 2 * κ * Real.log 2
+
+lemma sq_le_changExponent {κ : ℝ} (hκ : 2 ≤ κ) : κ ^ 2 ≤ changExponent κ := by
+  have h : 1 ≤ (1 + Real.log κ) ^ 3 :=
+    one_le_pow₀ (by linarith [Real.log_nonneg (by linarith : (1 : ℝ) ≤ κ)])
+  rw [changExponent]
+  nlinarith [mul_le_mul_of_nonneg_left h (sq_nonneg κ),
+    mul_nonneg (by linarith : (0 : ℝ) ≤ κ) (Real.log_nonneg one_le_two)]
+
+lemma changExponent_le {κ : ℝ} (hκ : 2 ≤ κ) : changExponent κ ≤ 10 ^ 59 * κ ^ 20 := by
+  have hL : 1 + Real.log κ ≤ κ := by linarith [Real.log_le_sub_one_of_pos (by linarith : 0 < κ)]
+  calc changExponent κ
+    _ ≤ 2 * 10 ^ 11 * κ ^ 2 * κ ^ 3 + 2 * κ * 1 := by
+      rw [changExponent]
+      gcongr
+      · linarith [Real.log_nonneg (by linarith : (1 : ℝ) ≤ κ)]
+      · exact (Real.log_le_sub_one_of_pos two_pos).trans (by norm_num)
+    _ ≤ 10 ^ 59 * κ ^ 20 := by
+      nlinarith [pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ κ) (by norm_num : 5 ≤ 20),
+        le_self_pow₀ (by linarith : (1 : ℝ) ≤ κ) (by norm_num : 20 ≠ 0),
+        pow_nonneg (by linarith : (0 : ℝ) ≤ κ) 20]
 
 section LinearAlgebra
 
@@ -154,10 +188,10 @@ private lemma isAddFreimanIso_comp
     IsAddFreimanIso 2 (X : Set (Fin n → ℤ)) (X.image (· ∘ e) : Set (Fin m → ℤ)) (· ∘ e) := by
   have hinj : Set.InjOn (fun w : Fin n → ℤ ↦ w ∘ e) X := fun a ha b hb hab ↦
     add_right_cancel (add_eq_add_of_comp_eq he ha hb hb hb (congrArg (· + b ∘ e) hab))
-  refine isAddFreimanIso_two.mpr ⟨?_, fun a ha b hb c hc d hd ↦
-    ⟨add_eq_add_of_comp_eq he ha hb hc hd, fun h ↦ congrArg (· ∘ e) h⟩⟩
-  rw [coe_image]
-  exact hinj.bijOn_image
+  rw [coe_image, isAddFreimanIso_two]
+  refine ⟨hinj.bijOn_image, ?_⟩
+  intro a ha b hb c hc d hd
+  exact ⟨add_eq_add_of_comp_eq he ha hb hc hd, congrArg (· ∘ e)⟩
 
 private lemma exists_projection (X : Finset (Fin n → ℤ)) (Ψ : (Fin n → ℝ) →ᵃ[ℝ] ℝ) :
     ∃ (e : Fin (rank X) → Fin n) (φ : (Fin (rank X) → ℝ) →ᵃ[ℝ] ℝ),
@@ -176,72 +210,124 @@ end Projection
 
 section Progression
 
-variable (P : GAP ℤ)
+/-- The coefficients `0 ≤ w ≤ P.bound` of a point `x` of `P`, so that
+`x = P.origin + P.hom w`. -/
+private noncomputable def coefficients (P : GAP ℤ) : ℤ → Fin P.dim → ℤ :=
+  Function.invFunOn (fun w ↦ P.origin + P.hom w) (Set.Icc 0 fun i ↦ (P.bound i : ℤ))
 
-private lemma coordinateMap_nonneg_and_le (hP : P.Proper) (x : ℤ) (i : Fin P.dim) :
-    0 ≤ P.coordinateMap x i ∧ P.coordinateMap x i ≤ #P.carrier := by
-  refine ⟨Int.natCast_nonneg _, ?_⟩
-  rw [P.card_eq_prod_length hP]
-  exact Int.ofNat_le.mpr <| (P.coefficientsFin x i).isLt.le.trans <|
-    Nat.le_of_dvd (prod_pos fun j _ ↦ P.length_pos j) (dvd_prod_of_mem _ (mem_univ i))
+private lemma coefficients_mem_Icc_and_eq {P : GAP ℤ} {x : ℤ} (hx : x ∈ P.toFinset) :
+    coefficients P x ∈ Set.Icc 0 (fun i ↦ (P.bound i : ℤ)) ∧
+      P.origin + P.hom (coefficients P x) = x := by
+  apply Function.invFunOn_pos
+  simpa [ConvexProgression.mem_def, ConvexBody.latticePoints_box] using hx
 
-private lemma exists_affineMap_coordinateMap :
-    ∃ Ψ : (Fin P.dim → ℝ) →ᵃ[ℝ] ℝ, ∀ x ∈ P.carrier, Ψ (toReal _ (P.coordinateMap x)) = x := by
+private lemma coefficients_nonneg_and_le {P : GAP ℤ} {x : ℤ} (hx : x ∈ P.toFinset) (i : Fin P.dim) :
+    0 ≤ coefficients P x i ∧ coefficients P x i ≤ P.bound i := by
+  obtain ⟨⟨h₀, h₁⟩, -⟩ := coefficients_mem_Icc_and_eq hx
+  exact ⟨h₀ i, h₁ i⟩
+
+private lemma bound_le_card {P : GAP ℤ} (hP : P.Proper (2 : ℕ)) (i : Fin P.dim) :
+    P.bound i ≤ #P.toFinset := by
+  rw [GAP.card_eq_size (hP.mono (by simp [ConvexBody.zero_mem_box]) zero_le_one (by norm_num)),
+    GAP.size]
+  exact (Nat.le_succ _).trans (single_le_prod (fun j _ ↦ Nat.le_add_left 1 _) (mem_univ i))
+
+private lemma coefficients_injOn {P : GAP ℤ} {A : Finset ℤ} (hAP : A ⊆ P.toFinset) :
+    Set.InjOn (coefficients P) A := by
+  intro a ha b hb h
+  obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq (hAP ha)
+  obtain ⟨-, hb'⟩ := coefficients_mem_Icc_and_eq (hAP hb)
+  rw [← ha', ← hb', h]
+
+/-- On a `2`-proper progression, equal sums of two points have equal sums of coefficients. -/
+private lemma add_eq_add_of_proper {P : GAP ℤ} (hP : P.Proper (2 : ℕ)) {a b c d : ℤ}
+    (ha : a ∈ P.toFinset) (hb : b ∈ P.toFinset) (hc : c ∈ P.toFinset) (hd : d ∈ P.toFinset)
+    (h : a + b = c + d) :
+    coefficients P a + coefficients P b = coefficients P c + coefficients P d := by
+  obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq ha
+  obtain ⟨-, hb'⟩ := coefficients_mem_Icc_and_eq hb
+  obtain ⟨-, hc'⟩ := coefficients_mem_Icc_and_eq hc
+  obtain ⟨-, hd'⟩ := coefficients_mem_Icc_and_eq hd
+  rw [← sub_eq_zero]
+  apply (GAP.proper_natCast_iff_relations 2 P).1 hP
+  · rw [GAP.relations, AddMonoidHom.mem_ker, map_sub, map_add, map_add, sub_eq_zero]
+    linear_combination ha' + hb' - hc' - hd' + h
+  · intro i
+    obtain ⟨_, _⟩ := coefficients_nonneg_and_le ha i
+    obtain ⟨_, _⟩ := coefficients_nonneg_and_le hb i
+    obtain ⟨_, _⟩ := coefficients_nonneg_and_le hc i
+    obtain ⟨_, _⟩ := coefficients_nonneg_and_le hd i
+    rw [abs_le, Pi.sub_apply, Pi.add_apply, Pi.add_apply]
+    push_cast
+    constructor <;> linarith
+
+private lemma coefficients_isAddFreimanIso {P : GAP ℤ} (hP : P.Proper (2 : ℕ)) {A : Finset ℤ}
+    (hAP : A ⊆ P.toFinset) :
+    IsAddFreimanIso 2 (A : Set ℤ) (A.image (coefficients P) : Set (Fin P.dim → ℤ))
+      (coefficients P) := by
+  rw [coe_image, isAddFreimanIso_two]
+  refine ⟨(coefficients_injOn hAP).bijOn_image, ?_⟩
+  intro a ha b hb c hc d hd
+  refine ⟨?_, add_eq_add_of_proper hP (hAP ha) (hAP hb) (hAP hc) (hAP hd)⟩
+  intro h
+  obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq (hAP ha)
+  obtain ⟨-, hb'⟩ := coefficients_mem_Icc_and_eq (hAP hb)
+  obtain ⟨-, hc'⟩ := coefficients_mem_Icc_and_eq (hAP hc)
+  obtain ⟨-, hd'⟩ := coefficients_mem_Icc_and_eq (hAP hd)
+  have hh := congrArg P.hom h
+  rw [map_add, map_add] at hh
+  linear_combination hh - ha' - hb' + hc' + hd'
+
+private lemma exists_affineMap_coefficients (P : GAP ℤ) :
+    ∃ Ψ : (Fin P.dim → ℝ) →ᵃ[ℝ] ℝ, ∀ x ∈ P.toFinset, Ψ (toReal _ (coefficients P x)) = x := by
   refine ⟨(Fintype.linearCombination ℝ fun i ↦ (P.step i : ℝ)).toAffineMap +
     AffineMap.const ℝ _ (P.origin : ℝ), ?_⟩
   intro x hx
-  have h := congrArg (Int.cast : ℤ → ℝ) (stepHom_coordinateMap P hx)
-  simp only [stepHom, stepsHom_apply, smul_eq_mul] at h
-  push_cast at h
-  simp [Fintype.linearCombination_apply, h]
+  obtain ⟨-, h⟩ := coefficients_mem_Icc_and_eq hx
+  rw [GAP.hom_eq, GAP.stepsHom_apply] at h
+  have h' := congrArg (Int.cast : ℤ → ℝ) h
+  push_cast at h'
+  simp [Fintype.linearCombination_apply, toReal_apply, ← h', add_comm]
 
-private lemma exists_full_rank_of_subset_gap {A : Finset ℤ} (hP : P.TwoProper)
-    (hAP : A ⊆ P.carrier) :
+private lemma exists_full_rank_of_subset_gap {P : GAP ℤ} {A : Finset ℤ} (hP : P.Proper (2 : ℕ))
+    (hAP : A ⊆ P.toFinset) :
     ∃ (d : ℕ) (B : Finset (Fin d → ℤ)) (φ : (Fin d → ℝ) →ᵃ[ℝ] ℝ) (g : ℤ → Fin d → ℤ),
       rank B = d ∧ IsAddFreimanIso 2 (A : Set ℤ) (B : Set (Fin d → ℤ)) g ∧
-      (∀ x ∈ A, φ (toReal _ (g x)) = x) ∧ ∀ x i, 0 ≤ g x i ∧ g x i ≤ #P.carrier := by
-  obtain ⟨Ψ, hΨ⟩ := exists_affineMap_coordinateMap P
-  obtain ⟨e, φ, hrank, hiso, hφ⟩ := exists_projection (A.image P.coordinateMap) Ψ
-  have hbij : Set.BijOn P.coordinateMap A (A.image P.coordinateMap : Finset _) :=
-    coe_image (f := P.coordinateMap) ▸
-      ((P.coordinateMap_injective_on (P.twoProper_proper hP)).mono
-        (coe_subset.mpr hAP)).bijOn_image
-  refine ⟨_, _, φ, (· ∘ e) ∘ P.coordinateMap, hrank,
-    hiso.comp ((P.coordinateMap_isAddFreimanIso hP).subset (coe_subset.mpr hAP) hbij),
-    ?_, fun x i ↦ coordinateMap_nonneg_and_le P (P.twoProper_proper hP) x (e i)⟩
-  intro x hx
-  exact (hφ _ (mem_image_of_mem _ hx)).trans (hΨ x (hAP hx))
+      (∀ x ∈ A, φ (toReal _ (g x)) = x) ∧ ∀ x ∈ A, ∀ i, 0 ≤ g x i ∧ g x i ≤ #P.toFinset := by
+  obtain ⟨Ψ, hΨ⟩ := exists_affineMap_coefficients P
+  obtain ⟨e, φ, hrank, hiso, hφ⟩ := exists_projection (A.image (coefficients P)) Ψ
+  refine ⟨_, _, φ, (· ∘ e) ∘ coefficients P, hrank,
+    hiso.comp (coefficients_isAddFreimanIso hP hAP), ?_, ?_⟩
+  · intro x hx
+    exact (hφ _ (mem_image_of_mem _ hx)).trans (hΨ x (hAP hx))
+  · intro x hx i
+    obtain ⟨h₀, h₁⟩ := coefficients_nonneg_and_le (hAP hx) (e i)
+    exact ⟨h₀, h₁.trans (mod_cast bound_le_card hP (e i))⟩
 
 end Progression
 
-/-- **Theorem 3.2**. If `|A + A| ≤ κ * |A|` with `κ ≥ 2`, then `A` is the image of a full rank
-`B ⊆ ℤ^d` with coordinates in `[0, exp (changIntExponent κ) * |A|]` under a Freiman
-isomorphism `f` that is the restriction of an affine map `φ`. -/
-theorem exists_full_rank_freiman_iso {A : Finset ℤ} (hA : A.Nonempty) {κ : ℝ} (hκ : 2 ≤ κ)
-    (hAA : (#(A + A) : ℝ) ≤ κ * #A) :
+/-- **Theorem 3.2**. If `#(A + A) ≤ κ * #A` with `2 ≤ κ`, then `A` is the image of some
+`B : Finset (Fin d → ℤ)` of rank `d`, with coordinates between `0` and
+`Real.exp (changExponent κ) * #A`, under a Freiman isomorphism `f` that is the restriction of an
+affine map `φ`. -/
+lemma exists_rank_eq_isAddFreimanIso {A : Finset ℤ} (hA : A.Nonempty) {κ : ℝ} (hκ : 2 ≤ κ)
+    (hAA : #(A + A) ≤ κ * #A) :
     ∃ (d : ℕ) (B : Finset (Fin d → ℤ)) (φ : (Fin d → ℝ) →ᵃ[ℝ] ℝ) (f : (Fin d → ℤ) → ℤ),
       rank B = d ∧ IsAddFreimanIso 2 (B : Set (Fin d → ℤ)) (A : Set ℤ) f ∧
       (∀ x ∈ B, φ (toReal (Fin d) x) = f x) ∧
-      ∀ x ∈ B, ∀ i, 0 ≤ x i ∧ (x i : ℝ) ≤ Real.exp (changIntExponent κ) * #A := by
-  obtain ⟨P, hP, hAP, -, hcard⟩ := exists_twoProperGAP_of_small_sumset A hA hκ hAA
-  obtain ⟨d, B, φ, g, hrank, hg, hφ, hbound⟩ := exists_full_rank_of_subset_gap P hP hAP
+      ∀ x ∈ B, ∀ i, 0 ≤ x i ∧ x i ≤ Real.exp (changExponent κ) * #A := by
+  obtain ⟨P, hP, hAP, -, hcard⟩ := exists_tProperGAP_subset_dim_le_card_le A hA le_rfl hκ hAA
+  obtain ⟨d, B, φ, g, hrank, hg, hφ, hbound⟩ := exists_full_rank_of_subset_gap hP hAP
   let f : (Fin d → ℤ) → ℤ := fun b ↦ ⌊φ (toReal _ b)⌋
-  have hfg : ∀ x ∈ A, f (g x) = x := fun x hx ↦ by simp [f, hφ x hx]
-  have hB : ∀ b ∈ B, ∃ x ∈ A, g x = b := fun b hb ↦ hg.bijOn.surjOn hb
-  refine ⟨d, B, φ, f, hrank, hg.symm ?_ ?_, ?_, ?_⟩
-  · intro b hb
-    obtain ⟨x, hx, rfl⟩ := hB b hb
-    rw [hfg x hx]
-    exact hx
-  · intro b hb
-    obtain ⟨x, hx, rfl⟩ := hB b hb
-    exact congrArg g (hfg x hx)
-  · intro b hb
-    obtain ⟨x, hx, rfl⟩ := hB b hb
-    rw [hfg x hx, hφ x hx]
-  · intro b hb i
-    obtain ⟨x, -, rfl⟩ := hB b hb
-    obtain ⟨h0, hle⟩ := hbound x i
+  have hfg (x) (hx : x ∈ A) : f (g x) = x := by simp [f, hφ x hx]
+  refine ⟨d, B, φ, f, hrank, hg.symm ?_ ?_, ?_, ?_⟩ <;> intro b hb <;>
+    obtain ⟨x, hx, rfl⟩ := hg.bijOn.surjOn hb
+  · rwa [hfg x hx]
+  · exact congrArg g (hfg x hx)
+  · rw [hfg x hx, hφ x hx]
+  · intro i
+    obtain ⟨h0, hle⟩ := hbound x hx i
+    rw [changExponent]
     exact ⟨h0, (Int.cast_le.mpr hle).trans (by exact_mod_cast hcard)⟩
 
 end CountingDoubling

@@ -5,15 +5,15 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Containers.Main
+public import CountingSetsWithGivenDoublingViaDimension.Containers.FullRank
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
-# Parameters of the main theorem
+# The error term of the count
 
-The exponent `α`, the sequence `γ(k)` tending to zero, the inequalities that make `k` large
-enough for the container argument, and the resulting error terms.
+The exponent `α` of Theorem 1.1, the sequence `γ(k)` tending to zero, the inequalities that make `k`
+large enough for the container argument, and the resulting error terms.
 
 ## Main definitions
 
@@ -27,27 +27,26 @@ enough for the container argument, and the resulting error terms.
 
 ## Main statements
 
-* `eventually_isLarge`: all large `k` satisfy `IsLarge k`.
-* `tendsto_mainError`: `mainError k → 0`.
+* `tendsto_mainError`: `mainError k` tends to zero.
 -/
 
-@[expose] public section
+public section
 
 open Filter Real Topology
 
 namespace CountingDoubling
 
-/-- The exponent `α` of the main theorem. -/
-noncomputable def alpha : ℝ := 1 / 2000
+/-- The exponent `α` of Theorem 1.1. -/
+@[expose] noncomputable def alpha : ℝ := 1 / 2000
 
-/-- An upper bound for `log |[-s, s]^d|` when `m ≤ k ^ (1 + α)`. -/
-noncomputable def logBoxBound (k : ℕ) : ℝ :=
+/-- An upper bound for the logarithm of the size of the box when `m ≤ k ^ (1 + alpha)`. -/
+@[expose] noncomputable def logBoxBound (k : ℕ) : ℝ :=
   2 * (k : ℝ) ^ alpha * (2 + 10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20 + log k)
 
 open scoped Classical in
-/-- The largest `j ≥ 9` with `j ^ 4 ≤ k` and `containersConst (1 / j) ≤ k ^ (1 / 16)`, or `9`
-if there is none. -/
-noncomputable def gammaIndex (k : ℕ) : ℕ :=
+/-- The largest `j ≥ 9` with `j ^ 4 ≤ k` and `containersConst (1 / j) ≤ k ^ (1 / 16)`, or `9` if
+there is none. -/
+private noncomputable def gammaIndex (k : ℕ) : ℕ :=
   max 9 (Nat.findGreatest
     (fun j ↦ 9 ≤ j ∧ (j : ℝ) ^ 4 ≤ k ∧ containersConst (1 / j) ≤ (k : ℝ) ^ (1 / 16 : ℝ)) k)
 
@@ -56,7 +55,7 @@ noncomputable def gammaSeq (k : ℕ) : ℝ :=
   1 / gammaIndex k
 
 /-- The inequalities that make `k` large enough for the container argument. -/
-def IsLarge (k : ℕ) : Prop :=
+@[expose] def IsLarge (k : ℕ) : Prop :=
   logBoxBound k ≤ √k ∧
   80 * (2 * (k : ℝ) ^ alpha + 1) ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ) ≤ k ∧
   (2 * (k : ℝ) ^ alpha) ^ containersExp * √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3) ≤
@@ -65,24 +64,24 @@ def IsLarge (k : ℕ) : Prop :=
   (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ gammaSeq k
 
 /-- The error exponent for large `k`. -/
-noncomputable def fineError (k : ℕ) : ℝ :=
+@[expose] noncomputable def fineError (k : ℕ) : ℝ :=
   (k : ℝ) ^ (-(1 / 8) : ℝ) / log 2 + 30 * gammaSeq k * log (1 / gammaSeq k)
 
 /-- The error exponent from counting all `k`-subsets of the box. -/
-noncomputable def crudeError (k : ℕ) : ℝ :=
+@[expose] noncomputable def crudeError (k : ℕ) : ℝ :=
   k * logb 2 (2 * (exp (10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20) * k) + 1)
 
 open scoped Classical in
 /-- The error exponent of the upper bound. -/
-noncomputable def upperError (k : ℕ) : ℝ :=
+@[expose] noncomputable def upperError (k : ℕ) : ℝ :=
   if IsLarge k then fineError k else crudeError k
 
 /-- The error exponent of the lower bound. -/
-noncomputable def lowerError (k : ℕ) : ℝ :=
+@[expose] noncomputable def lowerError (k : ℕ) : ℝ :=
   logb 2 (64 * (k : ℝ) ^ (3 * (1 + alpha)) * (4 * (k : ℝ) ^ alpha) ^ (2 * (k : ℝ) ^ alpha)) / k
 
-/-- The error exponent of the main theorem. -/
-noncomputable def mainError (k : ℕ) : ℝ :=
+/-- The error exponent of Theorem 1.1. -/
+@[expose] noncomputable def mainError (k : ℕ) : ℝ :=
   max (upperError k) (lowerError k)
 
 lemma alpha_pos : 0 < alpha := by
@@ -106,8 +105,7 @@ private lemma eventually_const_mul_rpow_le (C : ℝ) {p q : ℝ} (hpq : p < q) :
     (tendsto_rpow_atTop (sub_pos.2 hpq)).comp tendsto_natCast_atTop_atTop
   filter_upwards [h.eventually_ge_atTop C, eventually_gt_atTop 0] with k hk hk0
   have hk' : (0 : ℝ) < k := mod_cast hk0
-  refine (mul_le_mul_of_nonneg_right hk (by positivity)).trans_eq ?_
-  rw [← Real.rpow_add hk', sub_add_cancel]
+  grw [hk, ← Real.rpow_add hk', sub_add_cancel]
 
 lemma one_le_rpow_alpha {k : ℕ} (hk : 1 ≤ k) : 1 ≤ (k : ℝ) ^ alpha :=
   Real.one_le_rpow (mod_cast hk) alpha_pos.le
@@ -157,7 +155,6 @@ private lemma eventually_quarter_le : ∀ᶠ k : ℕ in atTop,
   have h2 : (k : ℝ) ^ (2 * alpha) = ((k : ℝ) ^ alpha) ^ 2 := mod_cast rpow_natCast_mul_alpha k 2
   rw [Real.rpow_one, Real.rpow_add (mod_cast hk1), h2] at hk
   set x := (k : ℝ) ^ alpha
-  refine le_trans ?_ hk
   nlinarith [mul_le_mul_of_nonneg_right (by nlinarith : (2 * x + 1) ^ 2 ≤ (3 * x) ^ 2)
     (by positivity : (0 : ℝ) ≤ (k : ℝ) ^ (1 / 4 : ℝ))]
 
@@ -228,20 +225,20 @@ private lemma eventually_gammaIndex_spec {J : ℕ} (hJ : 9 ≤ J) :
 private lemma rpow_neg_quarter_le {k j : ℕ} (hj : (0 : ℝ) < j) (h4 : (j : ℝ) ^ 4 ≤ k) :
     (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ 1 / j := by
   have h : (j : ℝ) ≤ (k : ℝ) ^ (1 / 4 : ℝ) := by
-    refine Eq.trans_le ?_ (Real.rpow_le_rpow (by positivity) h4 (by norm_num))
+    grw [← h4]
     rw [← Real.rpow_natCast, ← Real.rpow_mul hj.le]
     norm_num
   rw [Real.rpow_neg (Nat.cast_nonneg k), one_div (j : ℝ)]
   exact inv_anti₀ hj h
 
 /-- All large `k` satisfy `IsLarge k`. -/
-lemma eventually_isLarge : ∀ᶠ k in atTop, IsLarge k := by
+private lemma eventually_isLarge : ∀ᶠ k in atTop, IsLarge k := by
   filter_upwards [eventually_logBoxBound_le_sqrt, eventually_quarter_le,
     eventually_containers_le, eventually_gammaIndex_spec le_rfl] with k h1 h2 h3 h4
   obtain ⟨-, h4, h5⟩ := h4
   exact ⟨h1, h2, h3, h5, rpow_neg_quarter_le (by linarith [nine_le_gammaIndex k]) h4⟩
 
-lemma tendsto_gammaSeq : Tendsto gammaSeq atTop (𝓝 0) := by
+private lemma tendsto_gammaSeq : Tendsto gammaSeq atTop (𝓝 0) := by
   have h : Tendsto gammaIndex atTop atTop := by
     refine tendsto_atTop.2 ?_
     intro J
@@ -265,7 +262,7 @@ private lemma tendsto_fineError : Tendsto fineError atTop (𝓝 0) := by
   rw [fineError, one_div (gammaSeq k), Real.log_inv]
   ring
 
-lemma tendsto_upperError : Tendsto upperError atTop (𝓝 0) := by
+private lemma tendsto_upperError : Tendsto upperError atTop (𝓝 0) := by
   refine tendsto_fineError.congr' ?_
   filter_upwards [eventually_isLarge] with k hk
   rw [upperError, ite_eq_left hk]
@@ -309,7 +306,7 @@ private lemma lowerError_le {k : ℕ} (hk : 1 ≤ k) :
   gcongr
   exact log_lowerError_arg_le hk
 
-lemma tendsto_lowerError : Tendsto lowerError atTop (𝓝 0) := by
+private lemma tendsto_lowerError : Tendsto lowerError atTop (𝓝 0) := by
   have h : Tendsto (fun k : ℕ ↦ 6074 / log 2 * (k : ℝ) ^ (-(1 - 2 * alpha))) atTop (𝓝 0) := by
     simpa using ((tendsto_rpow_neg_atTop (by norm_num [alpha] : 0 < 1 - 2 * alpha)).comp
       tendsto_natCast_atTop_atTop).const_mul (6074 / log 2)
@@ -317,7 +314,7 @@ lemma tendsto_lowerError : Tendsto lowerError atTop (𝓝 0) := by
   · filter_upwards [eventually_ge_atTop 1] with k hk using lowerError_nonneg hk
   · filter_upwards [eventually_ge_atTop 1] with k hk using lowerError_le hk
 
-/-- The error exponent of the main theorem tends to zero. -/
+/-- The error exponent of Theorem 1.1 tends to zero. -/
 lemma tendsto_mainError : Tendsto mainError atTop (𝓝 0) := by
   have h := tendsto_upperError.max tendsto_lowerError
   rwa [max_self] at h

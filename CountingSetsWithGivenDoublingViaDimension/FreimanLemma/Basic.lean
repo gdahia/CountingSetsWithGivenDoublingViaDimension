@@ -5,22 +5,21 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Rank
-import CountingSetsWithGivenDoublingViaDimension.Freiman.Separation
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
+import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Separation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Freiman's lemma
 
-A finite set `Z` of rank `r` has `|Z + Z| ≥ (r + 1) * |Z| - (r + 1).choose 2`. The weighted form
-bounds a sum over `Z + Z` from below and is the induction behind Proposition 5.3 of the paper.
+A finite set `Z` of rank `r` satisfies `(r + 1) * #Z ≤ #(Z + Z) + (r + 1).choose 2`. The weighted
+form bounds a sum over `Z + Z` from below and is the induction behind Proposition 5.3 of the paper.
 
 ## Main statements
 
-* `affineRank_add_one_mul_card_le`, `add_one_mul_card_le_of_le_affineRank`: Freiman's lemma in a
-  real vector space.
+* `affineRank_add_one_mul_card_le`: Freiman's lemma in a real vector space.
 * `affineRank_add_one_mul_sum_le`: the weighted form.
-* `add_one_mul_card_le_of_le_rank`: Freiman's lemma for subsets of `ℤ^ι`.
+* `add_one_mul_card_le_of_le_rank`: Freiman's lemma for finite subsets of `ι → ℤ`.
 -/
 
 public section
@@ -64,9 +63,9 @@ private lemma exists_erase_cases {Z : Finset E} (hZ : Z.Nonempty) :
         simp
     obtain ⟨U, hU, hcard, hadd⟩ := exists_forall_add_notMem_add hv h₀
     exact Or.inl ⟨hrank, U, hU, hrank ▸ hcard, hadd⟩
-  · rw [not_or, ← ne_eq, ← nonempty_iff_ne_empty] at hspan
+  · rw [not_or, ← ne_eq, ne_empty_iff_nonempty] at hspan
     obtain ⟨hspan, hne⟩ := hspan
-    refine Or.inr ⟨?_, forall_add_notMem_add_of_notMem_affineSpan hspan⟩
+    refine Or.inr ⟨?_, fun _ ↦ add_notMem_add_of_notMem_affineSpan hspan⟩
     rw [hcoe, affineRank_insert_of_notMem (finite_toSet _) (coe_nonempty.2 hne) hspan]
 
 omit [Module ℝ E] in
@@ -96,7 +95,7 @@ private lemma choose_two_succ (j : ℕ) : (j + 1).choose 2 = j.choose 2 + j := b
   rw [Nat.choose_succ_succ' j 1, Nat.choose_one_right, add_comm]
 
 /-- **Freiman's lemma**. -/
-theorem affineRank_add_one_mul_card_le (Z : Finset E) :
+lemma affineRank_add_one_mul_card_le (Z : Finset E) :
     (affineRank (Z : Set E) + 1) * #Z ≤ #(Z + Z) + (affineRank (Z : Set E) + 1).choose 2 := by
   induction Z using Finset.strongInduction with
   | H Z ih =>
@@ -121,7 +120,7 @@ private lemma mul_add_choose_le {r ρ n : ℕ} (hr : r ≤ ρ) (hn : ρ + 1 ≤ 
     linarith [ih (by grind)]
 
 /-- Freiman's lemma for a lower bound on the rank. -/
-lemma add_one_mul_card_le_of_le_affineRank {Z : Finset E} {r : ℕ}
+private lemma add_one_mul_card_le_of_le_affineRank {Z : Finset E} {r : ℕ}
     (hr : r ≤ affineRank (Z : Set E)) : (r + 1) * #Z ≤ #(Z + Z) + (r + 1).choose 2 := by
   obtain rfl | hZ := Z.eq_empty_or_nonempty
   · simp
@@ -133,7 +132,7 @@ private lemma card_mul_le_sum_add {Z U : Finset E} {v : E} {w g : E → ℕ} (hv
     (hg : ∀ x ∈ Z, ∀ y ∈ Z, w x + w y ≤ g (x + y) + 1) :
     #U * w v ≤ ∑ u ∈ U, g (v + u) := by
   rw [← smul_eq_mul]
-  refine card_nsmul_le_sum _ _ _ ?_
+  apply card_nsmul_le_sum
   intro u hu
   grind [hg v hv u (hU hu), hw u (hU hu)]
 
@@ -141,8 +140,7 @@ omit [Module ℝ E] [DecidableEq E] in
 private lemma sum_add_card_mul_le {Z : Finset E} {v : E} {w g : E → ℕ} (hv : v ∈ Z)
     (hg : ∀ x ∈ Z, ∀ y ∈ Z, w x + w y ≤ g (x + y) + 1) :
     ∑ z ∈ Z, w z + #Z * w v ≤ ∑ u ∈ Z, g (v + u) + #Z := by
-  have h : ∑ u ∈ Z, (w v + w u) ≤ ∑ u ∈ Z, (g (v + u) + 1) :=
-    sum_le_sum fun u hu ↦ hg v hv u hu
+  have h : ∑ u ∈ Z, (w v + w u) ≤ ∑ u ∈ Z, (g (v + u) + 1) := sum_le_sum (hg v hv)
   simp only [sum_add_distrib, sum_const, smul_eq_mul, mul_one] at h
   grind
 
@@ -173,9 +171,9 @@ private lemma mul_sum_le_of_affineRank_erase_succ {Z : Finset E} {v : E} {w g : 
   linarith [sum_add_erase_add_sum_le g hv Subset.rfl hadd,
     Nat.mul_le_mul_right (w v) (Nat.le_of_succ_le hρ)]
 
-/-- Weighted Freiman's lemma: if `w` is positive on `Z` and `g (x + y) ≥ w x + w y - 1` for
-`x, y ∈ Z`, then `∑ s ∈ Z + Z, g s ≥ (rank Z + 1) * ∑ z ∈ Z, w z - (|Z| + 1).choose 2`. -/
-theorem affineRank_add_one_mul_sum_le (Z : Finset E) (w g : E → ℕ) (hw : ∀ z ∈ Z, 1 ≤ w z)
+/-- The weighted form of Freiman's lemma, for a function `w` that is positive on `Z` and a function
+`g` with `w x + w y ≤ g (x + y) + 1` for `x, y ∈ Z`. -/
+lemma affineRank_add_one_mul_sum_le {Z : Finset E} {w g : E → ℕ} (hw : ∀ z ∈ Z, 1 ≤ w z)
     (hg : ∀ x ∈ Z, ∀ y ∈ Z, w x + w y ≤ g (x + y) + 1) :
     (affineRank (Z : Set E) + 1) * ∑ z ∈ Z, w z ≤ ∑ s ∈ Z + Z, g s + (#Z + 1).choose 2 := by
   induction Z using Finset.strongInduction with
@@ -192,8 +190,8 @@ theorem affineRank_add_one_mul_sum_le (Z : Finset E) (w g : E → ℕ) (hw : ∀
 
 variable {ι : Type*} [DecidableEq (ι → ℤ)]
 
-/-- Freiman's lemma for subsets of `ℤ^ι`. -/
-theorem add_one_mul_card_le_of_le_rank (X : Finset (ι → ℤ)) {r : ℕ} (hr : r ≤ rank X) :
+/-- Freiman's lemma for finite subsets of `ι → ℤ`. -/
+lemma add_one_mul_card_le_of_le_rank {X : Finset (ι → ℤ)} {r : ℕ} (hr : r ≤ rank X) :
     (r + 1) * #X ≤ #(X + X) + (r + 1).choose 2 := by
   classical
   have h := add_one_mul_card_le_of_le_affineRank (Z := X.image (toReal ι)) (r := r)

@@ -6,22 +6,22 @@ Authors: Gabriel Dahia
 module
 
 public import CountingSetsWithGivenDoublingViaDimension.Supersaturation
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # The size of the approximate sumset of a robust subset
 
-Lemma 4.3 of the paper. Let `B ⊆ X ⊆ ℤ^d` with `|B| = k`, `|B + B| ≤ m` and `B` of full rank, and
-let `Y ⊆ B + B`. If `X'` is a large `δ`-robust subset of `X` of rank `r`, and few pairs of
-elements of `X'` have their sum outside `Y' = Y ∩ (X' + X')`, then
+Lemma 4.3 of the paper. Let `B ⊆ X` be finite subsets of `Fin d → ℤ` with `#B = k`, `#(B + B) ≤ m`
+and `B` of full rank, and let `Y ⊆ B + B`. If `X'` is a large `δ`-robust subset of `X` of rank `r`,
+and few pairs of elements of `X'` have their sum outside `Y' = Y ∩ (X' + X')`, then
 
-`(1 - γ) * (r + 1) * |X'| ≤ |Y'| ≤ m - (1 - δ * d * (m / k)) * (d - r) * k`.
+`(1 - γ) * (r + 1) * #X' ≤ #Y' ≤ m - (1 - δ * d * (m / k)) * (d - r) * k`.
 
-The lower bound is supersaturation. For the upper bound, `B` has `d - r` points whose translates
-of `B ∩ X'` are pairwise disjoint, disjoint from `X' + X'`, and contained in `B + B`.
+The lower bound is supersaturation. For the upper bound, `B` has `d - r` points whose translates of
+`B ∩ X'` are pairwise disjoint, disjoint from `X' + X'`, and contained in `B + B`.
 
 ## Main statements
 
-* `exists_translates_disjoint_of_rank_lt`: the `d - r` translates.
 * `card_inter_add_bounds`: Lemma 4.3.
 -/
 
@@ -59,6 +59,8 @@ private lemma disjoint_singleton_add {T D : Finset (Fin d → ℤ)} {x : Fin d �
   obtain ⟨p, hp, q, hq, hpq⟩ := mem_add.1 hy'
   exact add_ne_add_of_toReal_notMem hx (hD hb) hp hq hpq.symm
 
+/-- Each point of `U` raises the rank of `S ∪ U` by one, and the translates of `D` by the points of
+`U` are pairwise disjoint and disjoint from `S + S`. -/
 private def IsTranslateSet (S D U : Finset (Fin d → ℤ)) : Prop :=
   rank (S ∪ U) = rank S + #U ∧ #(U + D) = #U * #D ∧ Disjoint (U + D) (S + S)
 
@@ -87,7 +89,7 @@ private lemma exists_isTranslateSet {B S D : Finset (Fin d → ℤ)} (hB : rank 
   | succ j ih =>
     obtain ⟨U, hUB, hUj, hU⟩ := ih (by grind)
     obtain ⟨x, hxB, hx⟩ := exists_toReal_notMem_affineSpan (X := S ∪ U) (Y := B)
-      (by rw [hU.1, hB]; grind)
+      (by grind [IsTranslateSet])
     obtain ⟨hxU, hU'⟩ := isTranslateSet_insert hS hD hU hx
     exact ⟨insert x U, insert_subset hxB hUB, by rw [card_insert_of_notMem hxU, hUj], hU'⟩
 
@@ -99,7 +101,7 @@ private lemma card_index_le_card_of_rank_eq {B : Finset (Fin d → ℤ)} (hB : r
 
 /-- If `B` has full rank `d`, then `B` has `d - rank S` points whose translates of any `D ⊆ S` are
 pairwise disjoint and disjoint from `S + S`. -/
-lemma exists_translates_disjoint_of_rank_lt {B S D : Finset (Fin d → ℤ)} (hB : rank B = d)
+private lemma exists_translates_disjoint_of_rank_eq {B S D : Finset (Fin d → ℤ)} (hB : rank B = d)
     (hD : D ⊆ S) :
     ∃ U ⊆ B, #U = d - rank S ∧ #(U + D) = #U * #D ∧ Disjoint (U + D) (S + S) := by
   rcases S.eq_empty_or_nonempty with rfl | hS
@@ -111,19 +113,20 @@ lemma exists_translates_disjoint_of_rank_lt {B S D : Finset (Fin d → ℤ)} (hB
 private lemma card_inter_add_mul_le {B X' Y : Finset (Fin d → ℤ)} (hBrank : rank B = d)
     (hYB : Y ⊆ B + B) : #(Y ∩ (X' + X')) + (d - rank X') * #(B ∩ X') ≤ #(B + B) := by
   obtain ⟨U, hUB, hU, hcard, hdisj⟩ :=
-    exists_translates_disjoint_of_rank_lt (S := X') hBrank (inter_subset_right (s₁ := B))
+    exists_translates_disjoint_of_rank_eq (S := X') hBrank (inter_subset_right (s₁ := B))
   rw [← hU, ← hcard, ← card_union_of_disjoint (hdisj.symm.mono_left inter_subset_right)]
   exact card_le_card (union_subset (inter_subset_left.trans hYB)
     (add_subset_add hUB inter_subset_left))
 
 private lemma sub_le_card_inter {δ : ℝ} {m : ℕ} {X B X' : Finset (Fin d → ℤ)} (hδ : 0 ≤ δ * d)
     (hXm : #X ≤ m) (hBX : B ⊆ X) (hX' : X' ⊆ X) (hX'card : (1 - δ * d) * #X ≤ #X') :
-    (#B : ℝ) - δ * d * m ≤ #(B ∩ X') := by
-  have h₁ : (#B : ℝ) = #(B ∩ X') + #(B \ X') := mod_cast (card_inter_add_card_sdiff B X').symm
-  have h₂ : (#(B \ X') : ℝ) ≤ #(X \ X') :=
-    mod_cast card_le_card (sdiff_subset_sdiff hBX Subset.rfl)
-  have h₃ : (#(X \ X') : ℝ) + #X' = #X := mod_cast card_sdiff_add_card_eq_card hX'
-  have h₄ : δ * d * #X ≤ δ * d * m := by gcongr
+    #B - δ * d * m ≤ #(B ∩ X') := by
+  have h₁ : #B + #X' ≤ #(B ∩ X') + (#X : ℝ) := by
+    norm_cast
+    grw [← card_inter_add_card_sdiff B X', ← card_sdiff_add_card_eq_card hX',
+      sdiff_subset_sdiff hBX Subset.rfl]
+    grind
+  have h₂ : δ * d * #X ≤ δ * d * m := by gcongr
   linarith
 
 private lemma le_card_of_le_card {k : ℕ} {δ γ : ℝ} (hδd : δ * d ≤ 1 / 2)
@@ -138,9 +141,9 @@ private lemma card_inter_add_le {k m : ℕ} {δ : ℝ} (hδ : 0 ≤ δ * d) (hk 
     {X Y B X' : Finset (Fin d → ℤ)} (hXm : #X ≤ m) (hB : #B = k) (hBB : #(B + B) ≤ m)
     (hBrank : rank B = d) (hBX : B ⊆ X) (hYB : Y ⊆ B + B) (hX' : X' ⊆ X)
     (hX'card : (1 - δ * d) * #X ≤ #X') :
-    (#(Y ∩ (X' + X')) : ℝ) ≤ m - (1 - δ * d * (m / k)) * (d - rank X') * k := by
+    #(Y ∩ (X' + X')) ≤ m - (1 - δ * d * (m / k)) * (d - rank X') * k := by
   have hr : rank X' ≤ d := by simpa using rank_le_card_index X'
-  have h₁ : (#(Y ∩ (X' + X')) : ℝ) + (d - rank X') * #(B ∩ X') ≤ m := by
+  have h₁ : #(Y ∩ (X' + X')) + (d - rank X') * #(B ∩ X') ≤ (m : ℝ) := by
     rw [← Nat.cast_sub hr]
     exact_mod_cast (card_inter_add_mul_le hBrank hYB (X' := X')).trans hBB
   have h₂ := sub_le_card_inter hδ hXm hBX hX' hX'card
@@ -149,28 +152,27 @@ private lemma card_inter_add_le {k m : ℕ} {δ : ℝ} (hδ : 0 ≤ δ * d) (hk 
     (d - rank X') * (k - δ * d * m))]
   linarith [mul_le_mul_of_nonneg_left h₂ (sub_nonneg.2 (mod_cast hr : (rank X' : ℝ) ≤ d))]
 
-/-- **Lemma 4.3**. The hypotheses `δ < γ` and `(1 - δ * d) * |X| ≤ |X'|` are used in the paper's
-proof and hold where the lemma is applied. -/
-theorem card_inter_add_bounds {k m : ℕ} {δ γ : ℝ} (hδ : 0 < δ)
+/-- **Lemma 4.3**. The hypotheses `δ < γ` and `(1 - δ * d) * #X ≤ #X'` are used in the paper's proof
+and hold where the lemma is applied. -/
+lemma card_inter_add_bounds {k m : ℕ} {δ γ : ℝ} (hδ : 0 < δ)
     (hδd : δ * d ≤ 1 / 2) (hδγ : δ < γ) (hγ : 0 < γ) (hγ' : γ < 1 / 5)
     (hk : 80 * (d + 1) ^ 2 / γ ≤ k) {X Y B X' : Finset (Fin d → ℤ)}
     (hXm : #X ≤ m) (hB : #B = k) (hBB : #(B + B) ≤ m) (hBrank : rank B = d) (hBX : B ⊆ X)
     (hYB : Y ⊆ B + B) (hX' : X' ⊆ X) (hX'card : (1 - δ * d) * #X ≤ #X')
     (hrob : HasRobustRank δ (rank X') X')
-    (hmiss : (#{p ∈ X' ×ˢ X' | p.1 + p.2 ∉ Y ∩ (X' + X')} : ℝ) ≤
+    (hmiss : #((X' ×ˢ X').filter fun (a, b) ↦ a + b ∉ Y ∩ (X' + X')) ≤
       supsatConst γ * δ / rank X' ^ fewTranslatesExp * #X' ^ 2) :
     (1 - γ) * (rank X' + 1) * #X' ≤ #(Y ∩ (X' + X')) ∧
-      (#(Y ∩ (X' + X')) : ℝ) ≤ m - (1 - δ * d * (m / k)) * (d - rank X') * k := by
+      #(Y ∩ (X' + X')) ≤ m - (1 - δ * d * (m / k)) * (d - rank X') * k := by
   have hr : (rank X' : ℝ) ≤ d := mod_cast (by simpa using rank_le_card_index X' : rank X' ≤ d)
   have hcard := le_card_of_le_card hδd hk hB hBX hX'card
   have h2 : (2 : ℝ) ≤ 40 * (d + 1) ^ 2 / γ := by
     rw [le_div_iff₀ hγ]
     nlinarith [(one_le_pow₀ (by linarith [d.cast_nonneg (α := ℝ)]) : (1 : ℝ) ≤ (d + 1) ^ 2)]
   refine ⟨le_card_of_hasRobustRank hγ (by linarith) hδ hδγ
-    (one_le_rank (by exact_mod_cast h2.trans hcard)) (le_trans ?_ hcard) hrob hmiss,
+    (one_le_rank (by exact_mod_cast h2.trans hcard)) (by grw [← hcard, hr]) hrob hmiss,
     card_inter_add_le (by positivity)
     (by exact_mod_cast (by positivity : (0 : ℝ) < 80 * (d + 1) ^ 2 / γ).trans_le hk)
     hXm hB hBB hBrank hBX hYB hX' hX'card⟩
-  gcongr
 
 end CountingDoubling

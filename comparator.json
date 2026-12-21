@@ -1,11 +1,9 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge",
+  "solution_module": "CountingSetsWithGivenDoublingViaDimensionPalomar.Solution",
   "theorem_names": [
-    "CountingDoubling.exists_card_sumsetFamily_bounds",
-    "CountingDoubling.exists_card_add_ge_of_rank",
-    "CountingDoubling.exists_le_card_of_robust_rank",
-    "CountingDoubling.sum_le_card_sumsetFamily"
+    "CountingDoubling.exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le'",
+    "CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

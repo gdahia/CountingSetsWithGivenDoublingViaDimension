@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Rank
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 public import Mathlib.Analysis.Convex.Extreme
 import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.Analysis.LocallyConvex.Separation
@@ -17,16 +17,14 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 
 The geometric step in the proof of Freiman's lemma (Appendix B of the paper). A point `v` of a
 finite set `Z` that is strictly separated from `Z' = Z \ {v}` by a linear functional is also
-separated from it by a hyperplane containing at least `rank Z'` points of `Z'`. The sums `v + u`,
-for `u` equal to `v` or on that hyperplane, then lie outside `Z' + Z'`.
+separated from it by a hyperplane containing at least `affineRank Z'` points of `Z'`. The sums
+`v + u`, for `u` equal to `v` or on that hyperplane, then lie outside `Z' + Z'`.
 
 ## Main statements
 
-* `exists_supporting_functional`: the supporting hyperplane, for a point separated by a
-  functional.
 * `exists_forall_add_notMem_add`: the translates outside `Z' + Z'`.
-* `exists_hyperplane_of_mem_extremePoints`: Observation B.2.
 * `exists_card_eq_forall_add_notMem_add`: Proposition B.1.
+* `exists_hyperplane_of_mem_extremePoints`: Observation B.2.
 -/
 
 public section
@@ -88,12 +86,13 @@ private lemma card_filter_lt_of_tilt {Z : Finset E} {f g : Dual ℝ E} {c a t : 
     exact mem_filter.2 ⟨hzZ, (hiff z).2 (by simp [hS z hzZ hfz, hfz])⟩
   · intro h
     have hmem : z' ∈ {z ∈ Z | f z = c} := h ▸ mem_filter.2 ⟨hz', (hiff z').2 heq⟩
-    exact hg.ne' (hS z' hz' (mem_filter.1 hmem).2)
+    obtain ⟨-, hfz'⟩ := mem_filter.1 hmem
+    exact hg.ne' (hS z' hz' hfz')
 
 private lemma exists_notMem_affineSpan_insert {Z S : Finset E} [DecidableEq E] (v : E)
     (hlt : #S < affineRank (Z : Set E)) :
-    ∃ z₁ ∈ Z, z₁ ∉ affineSpan ℝ ((insert v S : Finset E) : Set E) := by
-  exact exists_notMem_affineSpan (finite_toSet _)
+    ∃ z₁ ∈ Z, z₁ ∉ affineSpan ℝ ((insert v S : Finset E) : Set E) :=
+  exists_notMem_affineSpan (finite_toSet _)
     (by grind [affineRank_add_one_le_card (insert_nonempty v S), card_insert_le v S])
 
 private lemma exists_card_filter_lt_of_nonempty {Z : Finset E} {v : E} {f : Dual ℝ E} {c : ℝ}
@@ -106,7 +105,7 @@ private lemma exists_card_filter_lt_of_nonempty {Z : Finset E} {v : E} {f : Dual
   obtain ⟨z₁, hz₁, hspan⟩ := exists_notMem_affineSpan_insert v hlt
   obtain ⟨g, hconst, hg⟩ := exists_dual_eq_lt (mem_insert_of_mem hs₀) hspan
   obtain ⟨t, z', hz', hgz', heq, hall⟩ := exists_tilt (g := g) hle hz₁ hg
-  have hS : ∀ z ∈ Z, f z = c → g z = g s₀ := fun z hz hfz ↦
+  have hS (z) (hz : z ∈ Z) (hfz : f z = c) : g z = g s₀ :=
     hconst z (mem_insert_of_mem (mem_filter.2 ⟨hz, hfz⟩))
   refine ⟨f + t • g, c + t * g s₀, ?_, ?_, card_filter_lt_of_tilt hS hz' hgz' heq⟩
   · intro z hz
@@ -130,14 +129,13 @@ private lemma exists_card_filter_lt {Z : Finset E} {v : E} {f : Dual ℝ E} {c :
 
 /-- A point strictly separated from a finite set `Z` by a functional is separated from it by a
 hyperplane meeting `Z` in at least `affineRank Z` points. -/
-lemma exists_supporting_functional {Z : Finset E} {v : E} {f₀ : Dual ℝ E}
+private lemma exists_hyperplane_of_forall_lt {Z : Finset E} {v : E} {f₀ : Dual ℝ E}
     (h₀ : ∀ z ∈ Z, f₀ z < f₀ v) :
     ∃ (f : Dual ℝ E) (c : ℝ), (∀ z ∈ Z, f z ≤ c) ∧ c < f v ∧
       affineRank (Z : Set E) ≤ #{z ∈ Z | f z = c} := by
   by_contra! H
-  have key : ∀ n, ∃ (f : Dual ℝ E) (c : ℝ), (∀ z ∈ Z, f z ≤ c) ∧ c < f v ∧
+  have key (n : ℕ) : ∃ (f : Dual ℝ E) (c : ℝ), (∀ z ∈ Z, f z ≤ c) ∧ c < f v ∧
       n ≤ #{z ∈ Z | f z = c} := by
-    intro n
     induction n with
     | zero =>
       obtain ⟨c, hle, hc⟩ := exists_forall_le_lt h₀
@@ -161,13 +159,13 @@ lemma exists_dual_injOn (Z : Finset E) : ∃ f : Dual ℝ E, Set.InjOn f Z := by
 
 variable [DecidableEq E]
 
-/-- If `v ∈ Z` is strictly separated from `Z \ {v}` by a functional, then at least
-`affineRank (Z \ {v}) + 1` elements `u` of `Z` have `v + u ∉ (Z \ {v}) + (Z \ {v})`. -/
+/-- If `v ∈ Z` is strictly separated from `Z.erase v` by a functional, then at least
+`affineRank (Z.erase v) + 1` elements `u` of `Z` have `v + u ∉ Z.erase v + Z.erase v`. -/
 lemma exists_forall_add_notMem_add {Z : Finset E} {v : E} (hv : v ∈ Z) {f₀ : Dual ℝ E}
     (h₀ : ∀ z ∈ Z.erase v, f₀ z < f₀ v) :
     ∃ U ⊆ Z, affineRank (Z.erase v : Set E) + 1 ≤ #U ∧
       ∀ u ∈ U, v + u ∉ Z.erase v + Z.erase v := by
-  obtain ⟨f, c, hle, hc, hrank⟩ := exists_supporting_functional h₀
+  obtain ⟨f, c, hle, hc, hrank⟩ := exists_hyperplane_of_forall_lt h₀
   refine ⟨insert v {z ∈ Z.erase v | f z = c}, ?_, ?_, ?_⟩
   · exact insert_subset hv ((filter_subset _ _).trans (erase_subset _ _))
   · rw [card_insert_of_notMem (by simp)]
@@ -182,12 +180,12 @@ lemma exists_forall_add_notMem_add {Z : Finset E} {v : E} (hv : v ∈ Z) {f₀ :
         exact hfu.ge
     linarith [hle a ha, hle b hb]
 
-/-- If `v` is outside the affine span of `Z \ {v}`, then no `v + u` with `u ∈ Z` lies in
-`(Z \ {v}) + (Z \ {v})`. -/
-lemma forall_add_notMem_add_of_notMem_affineSpan {Z : Finset E} {v : E}
-    (hv : v ∉ affineSpan ℝ (Z.erase v : Set E)) :
-    ∀ u ∈ Z, v + u ∉ Z.erase v + Z.erase v := by
-  intro u hu hmem
+/-- If `v` is outside the affine span of `Z.erase v`, then no `v + u` with `u ∈ Z` lies in
+`Z.erase v + Z.erase v`. -/
+lemma add_notMem_add_of_notMem_affineSpan {Z : Finset E} {u v : E}
+    (hv : v ∉ affineSpan ℝ (Z.erase v : Set E)) (hu : u ∈ Z) :
+    v + u ∉ Z.erase v + Z.erase v := by
+  intro hmem
   obtain ⟨a, ha, b, hb, hab⟩ := mem_add.1 hmem
   have hdir : ∃ w ∈ vectorSpan ℝ (Z.erase v : Set E), v = w + a := by
     obtain rfl | huv := eq_or_ne u v
@@ -205,29 +203,27 @@ private lemma exists_dual_lt_of_mem_extremePoints {Z : Finset (Fin d → ℝ)} {
     (hv : v ∈ (convexHull ℝ (Z : Set (Fin d → ℝ))).extremePoints ℝ) :
     ∃ f₀ : Dual ℝ (Fin d → ℝ), ∀ z ∈ Z.erase v, f₀ z < f₀ v := by
   obtain ⟨-, hv'⟩ := (convex_convexHull ℝ _).mem_extremePoints_iff_mem_sdiff_convexHull_sdiff.1 hv
-  have hsub : (Z.erase v : Set (Fin d → ℝ)) ⊆ convexHull ℝ (Z : Set (Fin d → ℝ)) \ {v} :=
-    fun z hz ↦ ⟨subset_convexHull ℝ _ (mem_of_mem_erase (mem_coe.1 hz)),
-      ne_of_mem_erase (mem_coe.1 hz)⟩
-  have hnot : v ∉ convexHull ℝ (Z.erase v : Set (Fin d → ℝ)) := fun h ↦
-    hv' (convexHull_mono hsub h)
+  have hsub : (Z.erase v : Set (Fin d → ℝ)) ⊆ convexHull ℝ (Z : Set (Fin d → ℝ)) \ {v} := by
+    rw [coe_erase]
+    exact Set.sdiff_subset_sdiff_left (subset_convexHull ℝ _)
   obtain ⟨f, u, hlt, hu⟩ := geometric_hahn_banach_closed_point (convex_convexHull ℝ _)
-    ((Z.erase v).finite_toSet.isClosed_convexHull ℝ) hnot
+    ((Z.erase v).finite_toSet.isClosed_convexHull ℝ) (mt (convexHull_mono hsub ·) hv')
   exact ⟨f.toLinearMap, fun z hz ↦ (hlt z (subset_convexHull ℝ _ hz)).trans hu⟩
 
-/-- **Observation B.2**. If `v` is a vertex of the convex hull of `Z ⊆ ℝ^d`, some hyperplane has
-`v` strictly on one side and `Z \ {v}` on the other, and contains at least `rank (Z \ {v})`
-points of `Z \ {v}`. -/
-theorem exists_hyperplane_of_mem_extremePoints {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
+/-- **Observation B.2**. If `v` is a vertex of the convex hull of `Z`, then some hyperplane has `v`
+strictly on one side and `Z.erase v` on the other, and contains at least `affineRank (Z.erase v)`
+points of `Z.erase v`. -/
+lemma exists_hyperplane_of_mem_extremePoints {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
     (hv : v ∈ (convexHull ℝ (Z : Set (Fin d → ℝ))).extremePoints ℝ) :
     ∃ (f : Dual ℝ (Fin d → ℝ)) (c : ℝ), (∀ z ∈ Z.erase v, f z ≤ c) ∧ c < f v ∧
       affineRank (Z.erase v : Set (Fin d → ℝ)) ≤ #{z ∈ Z.erase v | f z = c} := by
   obtain ⟨f₀, h₀⟩ := exists_dual_lt_of_mem_extremePoints hv
-  exact exists_supporting_functional h₀
+  exact exists_hyperplane_of_forall_lt h₀
 
-/-- **Proposition B.1**. If `v` is a vertex of the convex hull of `Z ⊆ ℝ^d` and removing it does
-not lower the rank `r` of `Z`, then `Z` has `r + 1` elements `u` with
-`v + u ∉ (Z \ {v}) + (Z \ {v})`. -/
-theorem exists_card_eq_forall_add_notMem_add {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
+/-- **Proposition B.1**. If `v` is a vertex of the convex hull of `Z` and removing it does not lower
+the rank of `Z`, then `Z` has `affineRank Z + 1` elements `u` with
+`v + u ∉ Z.erase v + Z.erase v`. -/
+lemma exists_card_eq_forall_add_notMem_add {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
     (hv : v ∈ (convexHull ℝ (Z : Set (Fin d → ℝ))).extremePoints ℝ)
     (hrank : affineRank (Z.erase v : Set (Fin d → ℝ)) = affineRank (Z : Set (Fin d → ℝ))) :
     ∃ U ⊆ Z, #U = affineRank (Z : Set (Fin d → ℝ)) + 1 ∧

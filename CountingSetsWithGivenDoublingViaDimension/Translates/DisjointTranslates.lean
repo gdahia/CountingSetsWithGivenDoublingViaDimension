@@ -5,19 +5,19 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Rank
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Disjoint translates outside a sumset of small rank
 
-Let `A`, `B` and `X` be finite subsets of `ℤ^d`, with `A` and `B` nonempty, and let
+Let `A`, `B` and `X` be finite subsets of `Fin d → ℤ`, with `A` and `B` nonempty, and let
 `j ≤ rank X - rank (A + B)`. Then `X` has `j` points whose translates of `B` are pairwise disjoint
 and disjoint from `A + B`.
 
-Let `W` be the direction of the affine span of `A + B`. Modulo `W` each of `A` and `B` is a
-single point, and `X` has at least `rank X - rank (A + B) + 1` points. The `j` points are taken
-in distinct classes modulo `W`, none of them the class of `A`.
+Let `W` be the direction of the affine span of `A + B`. Modulo `W` each of `A` and `B` is a single
+point, and `X` has at least `rank X - rank (A + B) + 1` points. The `j` points are taken in distinct
+classes modulo `W`, none of them the class of `A`.
 
 ## Main statements
 
@@ -91,7 +91,7 @@ private lemma mkQ_toReal_eq_of_add_mem {S : Finset (Fin d → ℤ)} {x y z : Fin
 
 /-- If `j ≤ rank X - rank (A + B)`, then `X` has `j` points whose translates of `B` are pairwise
 disjoint and disjoint from `A + B`. -/
-theorem exists_translates_disjoint_add {A B X : Finset (Fin d → ℤ)} (hA : A.Nonempty)
+lemma exists_translates_disjoint_add {A B X : Finset (Fin d → ℤ)} (hA : A.Nonempty)
     (hB : B.Nonempty) {j : ℕ} (hj : j ≤ rank X - rank (A + B)) :
     ∃ U ⊆ X, #U = j ∧ #(U + B) = j * #B ∧ Disjoint (U + B) (A + B) := by
   classical

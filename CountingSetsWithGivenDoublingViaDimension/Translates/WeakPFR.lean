@@ -5,16 +5,21 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Rank
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import PFR.WeakPFR
 
 /-!
 # The weak polynomial Freiman–Ruzsa theorem
 
-Theorem 1.3 of Gowers, Green, Manners and Tao, *On a conjecture of Marton*, from the `PFR`
-project, restated for the rank of this development: a finite `X ⊆ ℤ^d` with `|X + X| ≤ K * |X|`
-has a subset `X₀` with `|X₀| ≥ K ^ (-34) * |X|` and `rank X₀ ≤ (80 / log 2) * log K`.
+A finite `X : Finset (Fin d → ℤ)` with `#(X + X) ≤ K * #X` has a large subset of rank at most a
+constant multiple of `log K`. This is Theorem 1.3 of Gowers, Green, Manners and Tao, *On a
+conjecture of Marton*, proved in the `PFR` project and restated here for `rank`.
+
+## Main statements
+
+* `exists_subset_rank_le_log`: there is `X₀ ⊆ X` with `K ^ (-34) * #X ≤ #X₀` and
+  `rank X₀ ≤ 80 / log 2 * log K`.
 -/
 
 public section
@@ -30,7 +35,7 @@ private lemma toReal_mem_span_range {ι : Type*} {n : ℕ} {L : Submodule ℤ (�
   have h := congrArg (fun y : L ↦ toReal ι y) (b.sum_repr x)
   simp only [Submodule.coe_sum, map_sum, Submodule.coe_smul, map_zsmul] at h
   rw [← h]
-  refine Submodule.sum_mem _ ?_
+  apply Submodule.sum_mem
   intro i _
   exact zsmul_mem (Submodule.subset_span (Set.mem_range_self i)) _
 
@@ -43,8 +48,8 @@ private lemma finrank_span_toReal_image_le {ι : Type*} [Finite ι] (S : Set (ι
     rw [Submodule.span_le]
     rintro _ ⟨s, hs, rfl⟩
     exact toReal_mem_span_range b ⟨s, Submodule.subset_span hs⟩
-  refine (Submodule.finrank_mono hle).trans ?_
-  exact (finrank_range_le_card _).trans_eq (Fintype.card_fin _)
+  exact (Submodule.finrank_mono hle).trans
+    ((finrank_range_le_card _).trans_eq (Fintype.card_fin _))
 
 private lemma affineRank_toReal_image_le {ι : Type*} [Finite ι] (S : Set (ι → ℤ)) :
     affineRank (toReal ι '' S) ≤ AffineSpace.finrank ℤ S := by
@@ -53,11 +58,11 @@ private lemma affineRank_toReal_image_le {ι : Type*} [Finite ι] (S : Set (ι �
   rw [affineRank, AffineSpace.finrank, vectorSpan_def, vectorSpan_def, h]
   exact finrank_span_toReal_image_le _
 
-/-- **Weak PFR over the integers**, with the constants `34` and `80 / log 2` of the `PFR`
-project. -/
-theorem exists_subset_rank_le_log {d : ℕ} {X : Finset (Fin d → ℤ)} (hX : X.Nonempty) {K : ℝ}
-    (hK : (#(X + X) : ℝ) ≤ K * #X) :
-    ∃ X₀ ⊆ X, K ^ (-34 : ℝ) * #X ≤ #X₀ ∧ (rank X₀ : ℝ) ≤ 80 / Real.log 2 * Real.log K := by
+/-- The weak polynomial Freiman–Ruzsa theorem over the integers, with the constants `34` and
+`80 / log 2` of the `PFR` project. -/
+lemma exists_subset_rank_le_log {d : ℕ} {X : Finset (Fin d → ℤ)} (hX : X.Nonempty) {K : ℝ}
+    (hK : #(X + X) ≤ K * #X) :
+    ∃ X₀ ⊆ X, K ^ (-34 : ℝ) * #X ≤ #X₀ ∧ rank X₀ ≤ 80 / Real.log 2 * Real.log K := by
   classical
   obtain ⟨A', hA', hcard, hdim⟩ := weak_PFR_int_sumset (A := (X : Set (Fin d → ℤ)))
     X.finite_toSet (by simpa using hX) (K := K) (by simpa [← coe_add] using hK)
@@ -65,9 +70,10 @@ theorem exists_subset_rank_le_log {d : ℕ} {X : Finset (Fin d → ℤ)} (hX : X
     ext x
     simpa using fun hx ↦ hA' hx
   refine ⟨X.filter (· ∈ A'), filter_subset _ _, ?_, ?_⟩
-  · rw [← hcoe] at hcard
+  · rw [← hcoe, Nat.card_coe_set_eq, Nat.card_coe_set_eq, Set.ncard_coe_finset,
+      Set.ncard_coe_finset] at hcard
     simpa using hcard
-  · refine le_trans ?_ hdim
+  · grw [← hdim]
     rw [rank, hcoe]
     exact_mod_cast affineRank_toReal_image_le A'
 

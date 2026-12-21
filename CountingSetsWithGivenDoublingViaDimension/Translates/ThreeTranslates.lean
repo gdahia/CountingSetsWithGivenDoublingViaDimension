@@ -18,14 +18,15 @@ import Mathlib.GroupTheory.QuotientGroup.Defs
 # Large sumsets from three translates
 
 Theorem 1 of Bollobás, Leader and Tiba, *Large sumsets from small subsets*: if `A` and `B` are
-finite nonempty sets of integers with `|A| ≥ |B|`, then three elements of `B` suffice to get
-`|A + {b₁, b₂, b₃}| ≥ |A| + |B| - 1`. The proof works in any linearly ordered abelian group, which
-gives the statement in `ℤ^d` (Corollary 5.4.1 of the paper) through the lexicographic order.
+finite sets of integers with `1 ≤ #B ≤ #A`, then some `T ⊆ B` with at most three elements has
+`#A + #B ≤ #(A + T) + 1`. The proof works in any linearly ordered abelian group, which gives the
+statement in `Fin d → ℤ` through the lexicographic order.
 
 ## Main statements
 
-* `exists_three_translates`: the theorem in a linearly ordered abelian group.
-* `exists_three_translates_pi`: the theorem in `ℤ^d`.
+* `exists_subset_card_le_three_le_card_add`: the theorem in a linearly ordered abelian group.
+* `exists_subset_card_le_three_le_card_add_pi`: the theorem in `Fin d → ℤ`, Corollary 5.4.1 of the
+  paper.
 -/
 
 public section
@@ -42,8 +43,7 @@ variable {G Q : Type*} [AddCommGroup Q] [DecidableEq Q]
 private lemma card_sub_card_le_card_filter_add_notMem (c : Q) (S B' : Finset Q) :
     #B' - #S ≤ #{β ∈ B' | c + β ∉ S} := by
   have hle : #{β ∈ B' | c + β ∈ S} ≤ #S :=
-    card_le_card_of_injOn (c + ·) (fun β hβ ↦ (mem_filter.1 hβ).2)
-      (add_right_injective c).injOn
+    card_le_card_of_injOn (c + ·) (by grind [Set.MapsTo]) (add_right_injective c).injOn
   grind [card_filter_add_card_filter_not (s := B') (c + · ∈ S)]
 
 private lemma exists_card_le_card_filter_add_card_image (q : G → Q) {A : Finset G}
@@ -67,6 +67,7 @@ section Ordered
 
 variable {G Q : Type*} [LinearOrder G] [DecidableEq Q]
 
+/-- The largest elements of the fibers of `q` in `A`. -/
 private def fiberMax (q : G → Q) (A : Finset G) : Finset G :=
   {a ∈ A | ∀ a' ∈ A, q a' = q a → a' ≤ a}
 
@@ -77,8 +78,9 @@ private lemma image_fiberMax (q : G → Q) (A : Finset G) :
   obtain ⟨a, ha, rfl⟩ := mem_image.1 hc
   have hne : {a' ∈ A | q a' = q a}.Nonempty := ⟨a, mem_filter.2 ⟨ha, rfl⟩⟩
   obtain ⟨hmA, hm⟩ := mem_filter.1 (max'_mem _ hne)
-  exact mem_image.2 ⟨_, mem_filter.2 ⟨hmA, fun a' ha' h ↦
-    le_max' _ _ (mem_filter.2 ⟨ha', h.trans hm⟩)⟩, hm⟩
+  refine mem_image.2 ⟨_, mem_filter.2 ⟨hmA, ?_⟩, hm⟩
+  intro a' ha' h
+  exact le_max' _ _ (mem_filter.2 ⟨ha', h.trans hm⟩)
 
 private lemma card_fiberMax (q : G → Q) (A : Finset G) : #(fiberMax q A) = #(A.image q) := by
   rw [← image_fiberMax, card_image_of_injOn]
@@ -131,7 +133,7 @@ private lemma card_add_card_image_le_card_add_pair {q : G →+ Q} (A : Finset G)
 private lemma card_add_card_image_add_card_filter_le {q : G →+ Q} (A : Finset G) (b₁ b : G)
     {g : G} (hg : 0 < g) (hqg : q g = 0) :
     #A + #(A.image q) + #{a ∈ A | q a + q (b - b₁) ∉ A.image q} ≤ #(A + {b₁, b₁ + g, b}) := by
-  refine (Nat.add_le_add_right (card_add_card_image_le_card_add_pair A b₁ hg hqg) _).trans ?_
+  grw [card_add_card_image_le_card_add_pair A b₁ hg hqg]
   rw [← card_add_singleton {a ∈ A | q a + q (b - b₁) ∉ A.image q} b,
     ← card_union_of_disjoint (disjoint_add_pair_filter_add_singleton A b₁ b hqg)]
   exact card_le_card (union_subset (add_subset_add_left (by grind))
@@ -167,10 +169,9 @@ private lemma injOn_map_sub_erase {q : G →+ Q} {B : Finset G} {b₁ g : G} (hg
 private lemma card_le_card_image_map_sub_add_one {q : G →+ Q} {B : Finset G} {b₁ g : G}
     (hg : 0 ≤ g) (hq : ∀ x, q x = 0 → x ∈ AddSubgroup.zmultiples g)
     (hB : ∀ b ∈ B, b₁ ≤ b ∧ b ≤ b₁ + g) : #B ≤ #(B.image fun b ↦ q (b - b₁)) + 1 := by
-  refine (Nat.le_add_of_sub_le (pred_card_le_card_erase (a := b₁ + g))).trans ?_
-  rw [← card_image_of_injOn (injOn_map_sub_erase hg hq hB)]
-  gcongr
-  exact erase_subset _ _
+  grw [← image_subset_image (erase_subset (b₁ + g) B),
+    card_image_of_injOn (injOn_map_sub_erase hg hq hB)]
+  exact Nat.le_add_of_sub_le pred_card_le_card_erase
 
 private lemma exists_three_translates_of_pos {A B : Finset G} {b₁ g : G} (hg : 0 < g)
     (hb₁ : b₁ ∈ B) (hb₂ : b₁ + g ∈ B) (hB : ∀ b ∈ B, b₁ ≤ b ∧ b ≤ b₁ + g) (hAB : #B ≤ #A) :
@@ -178,8 +179,8 @@ private lemma exists_three_translates_of_pos {A B : Finset G} {b₁ g : G} (hg :
   classical
   let q := QuotientAddGroup.mk' (AddSubgroup.zmultiples g)
   have hqg : q g = 0 := (QuotientAddGroup.eq_zero_iff g).2 (AddSubgroup.mem_zmultiples g)
-  have hq : ∀ x, q x = 0 → x ∈ AddSubgroup.zmultiples g := fun x ↦
-    (QuotientAddGroup.eq_zero_iff x).1
+  have hq (x : G) (hx : q x = 0) : x ∈ AddSubgroup.zmultiples g :=
+    (QuotientAddGroup.eq_zero_iff x).1 hx
   have h₃ := card_le_card_image_map_sub_add_one hg.le hq hB
   obtain ⟨β, hβ, h₄⟩ := exists_card_le_card_filter_add_card_image q
     (B' := B.image fun b ↦ q (b - b₁)) (image_nonempty.2 ⟨b₁, hb₁⟩) (card_image_le.trans hAB)
@@ -189,9 +190,9 @@ private lemma exists_three_translates_of_pos {A B : Finset G} {b₁ g : G} (hg :
 
 end Ordered
 
-/-- **Bollobás–Leader–Tiba**: if `|B| ≤ |A|`, some `T ⊆ B` with at most three elements has
-`|A + T| ≥ |A| + |B| - 1`. -/
-theorem exists_three_translates {G : Type*} [AddCommGroup G] [LinearOrder G]
+/-- **Theorem 1** of Bollobás, Leader and Tiba. If `#B ≤ #A`, some `T ⊆ B` with at most three
+elements has `#A + #B ≤ #(A + T) + 1`. -/
+lemma exists_subset_card_le_three_le_card_add {G : Type*} [AddCommGroup G] [LinearOrder G]
     [IsOrderedAddMonoid G] {A B : Finset G} (hB : B.Nonempty) (hAB : #B ≤ #A) :
     ∃ T ⊆ B, #T ≤ 3 ∧ #A + #B ≤ #(A + T) + 1 := by
   obtain h1 | h1 := le_or_gt #B 1
@@ -206,13 +207,12 @@ theorem exists_three_translates {G : Type*} [AddCommGroup G] [LinearOrder G]
       rw [add_sub_cancel]
       exact ⟨min'_le _ _ hb, le_max' _ _ hb⟩
 
-/-- The three translates theorem in `ℤ^d`. -/
-theorem exists_three_translates_pi {d : ℕ} {A B : Finset (Fin d → ℤ)} (hB : B.Nonempty)
-    (hAB : #B ≤ #A) : ∃ T ⊆ B, #T ≤ 3 ∧ #A + #B ≤ #(A + T) + 1 := by
+/-- The three translates theorem in `Fin d → ℤ`. -/
+lemma exists_subset_card_le_three_le_card_add_pi {d : ℕ} {A B : Finset (Fin d → ℤ)}
+    (hB : B.Nonempty) (hAB : #B ≤ #A) : ∃ T ⊆ B, #T ≤ 3 ∧ #A + #B ≤ #(A + T) + 1 := by
   let e := toLexAddEquiv (Fin d → ℤ)
-  obtain ⟨T, hT, hT₃, h⟩ := exists_three_translates (A := A.image e) (B := B.image e)
-    (hB.image e) (by rwa [card_image_of_injective _ e.injective,
-      card_image_of_injective _ e.injective])
+  obtain ⟨T, hT, hT₃, h⟩ := exists_subset_card_le_three_le_card_add (A := A.image e)
+    (B := B.image e) (hB.image e) (by simpa [card_image_of_injective _ e.injective] using hAB)
   refine ⟨T.image e.symm, ?_, card_image_le.trans hT₃, ?_⟩
   · intro x hx
     obtain ⟨t, ht, rfl⟩ := mem_image.1 hx
