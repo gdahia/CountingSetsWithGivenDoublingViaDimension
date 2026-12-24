@@ -161,7 +161,7 @@ lemma card_inter_add_bounds {k m : ℕ} {δ γ : ℝ} (hδ : 0 < δ)
     (hYB : Y ⊆ B + B) (hX' : X' ⊆ X) (hX'card : (1 - δ * d) * #X ≤ #X')
     (hrob : HasRobustRank δ (rank X') X')
     (hmiss : #((X' ×ˢ X').filter fun (a, b) ↦ a + b ∉ Y ∩ (X' + X')) ≤
-      supsatConst γ * δ / rank X' ^ fewTranslatesExp * #X' ^ 2) :
+      supsatConst γ * δ / rank X' * #X' ^ 2) :
     (1 - γ) * (rank X' + 1) * #X' ≤ #(Y ∩ (X' + X')) ∧
       #(Y ∩ (X' + X')) ≤ m - (1 - δ * d * (m / k)) * (d - rank X') * k := by
   have hr : (rank X' : ℝ) ≤ d := mod_cast (by simpa using rank_le_card_index X' : rank X' ≤ d)

@@ -38,11 +38,11 @@ theorem exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le' :
   exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le
 
 theorem exists_subset_mul_card_le_card_add_and_card_le' {d r : ℕ} (hr : 1 ≤ r) {γ : ℝ}
-    (hγ : 4000 * log (2 * r) / r < γ) {X : Finset (Fin d → ℤ)}
+    (hγ : log (2 * r) / r < γ) {X : Finset (Fin d → ℤ)}
     (hrank : r ≤ Module.finrank ℝ (vectorSpan ℝ
       ((fun (x : Fin d → ℤ) i ↦ (x i : ℝ)) '' (X : Set (Fin d → ℤ)))))
     (hX : r / (2 * γ) ≤ #X) :
-    ∃ T ⊆ X, (1 - γ) * (r + 1) * #X ≤ #(X + T) ∧ #T ≤ 12 * 28 ^ 204 * (r : ℝ) ^ 206 :=
+    ∃ T ⊆ X, (1 - γ) * (r + 1) * #X ≤ #(X + T) ∧ #T ≤ 2 * (r : ℝ) ^ 3 :=
   exists_subset_mul_card_le_card_add_and_card_le hr hγ hrank hX
 
 end CountingDoubling

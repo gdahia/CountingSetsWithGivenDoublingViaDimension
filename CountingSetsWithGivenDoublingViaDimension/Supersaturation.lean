@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Translates.FewTranslates
-import CountingSetsWithGivenDoublingViaDimension.Translates.SmallRank
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
+import CountingSetsWithGivenDoublingViaDimension.Translates.FewTranslates
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Finset.CastCard
 
@@ -16,9 +16,9 @@ import Mathlib.Data.Finset.CastCard
 Theorem 2.4 of the paper: if `X : Finset (Fin d → ℤ)` has `δ`-robust rank `r` and few pairs of
 elements of `X` have their sum outside `Y`, then `(1 - γ) * (r + 1) * #X ≤ #Y`.
 
-For large `r` the translates come from Theorem 1.2. For small `r` the paper takes them from a
-theorem of Jing and Mudgal. Here they come from `exists_subset_card_add_ge_of_le_rank`, which rests
-on Theorem 2 of Bollobás, Leader and Tiba and on Ruzsa's asymmetric form of Freiman's lemma.
+The paper takes the translates from Theorem 1.2 and, for small `r`, from a theorem of Jing and
+Mudgal. Here they are the `2 * r` translates of the theorem of Song, for every rank `r`, so that
+`c(γ)` is linear in `γ` and the exponent of `r` is one.
 
 ## Main definitions
 
@@ -36,102 +36,25 @@ open scoped Pointwise
 
 namespace CountingDoubling
 
-/-- Theorem 1.2 applies with `γ / 4` to every rank above `smallRankBound γ`. -/
-private noncomputable def smallRankBound (γ : ℝ) : ℕ :=
-  ⌊128 * fewTranslatesThreshold ^ 2 / γ ^ 2⌋₊
-
-/-- The largest of the numbers of translates `smallRankTranslates r γ` for a rank `r` up to
-`smallRankBound γ`, or `1` if that is larger. -/
-private noncomputable def translateFactor (γ : ℝ) : ℕ :=
-  max 1 ((range (smallRankBound γ + 1)).sup fun r ↦ smallRankTranslates r γ)
-
 /-- The constant `c(γ)` of Theorem 2.4. -/
 noncomputable def supsatConst (γ : ℝ) : ℝ :=
-  γ / (8 * translateFactor γ * fewTranslatesConst)
+  γ / 16
 
 section Translates
 
-private lemma log_le_two_mul_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ 2 * √x := by
-  have h := Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 hx)
-  rw [Real.log_sqrt hx.le] at h
-  linarith
-
-private lemma mul_sqrt_le {γ : ℝ} (hγ : 0 < γ) {r : ℕ} (hr : 1 ≤ r)
-    (h : γ / 4 * r ≤ fewTranslatesThreshold * Real.log (2 * r)) :
-    γ * √(2 * r) ≤ 16 * fewTranslatesThreshold := by
-  have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
-  have hs : 0 < √(2 * r) := Real.sqrt_pos.2 (by positivity)
-  have hsq : √(2 * r) ^ 2 = 2 * r := Real.sq_sqrt (by positivity)
-  have hlog := mul_le_mul_of_nonneg_left (log_le_two_mul_sqrt (x := 2 * r) (by positivity))
-    (by norm_num [fewTranslatesThreshold] : (0 : ℝ) ≤ fewTranslatesThreshold)
-  refine le_of_mul_le_mul_right ?_ hs
-  nlinarith
-
-private lemma le_smallRankBound {γ : ℝ} (hγ : 0 < γ) {r : ℕ} (hr : 1 ≤ r)
-    (h : γ / 4 ≤ fewTranslatesThreshold * Real.log (2 * r) / r) : r ≤ smallRankBound γ := by
-  rw [le_div_iff₀ (by exact_mod_cast hr)] at h
-  have h2 := pow_le_pow_left₀ (by positivity) (mul_sqrt_le hγ hr h) 2
-  rw [mul_pow, Real.sq_sqrt (by positivity)] at h2
-  apply Nat.le_floor
-  rw [le_div_iff₀ (by positivity)]
-  linarith
-
-private lemma one_le_translateFactor (γ : ℝ) : (1 : ℝ) ≤ translateFactor γ :=
-  mod_cast le_max_left _ _
-
-private lemma one_le_fewTranslatesConst : 1 ≤ fewTranslatesConst := by
-  rw [fewTranslatesConst]
-  exact one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ (by norm_num))
-
-private lemma one_le_pow_fewTranslatesExp {r : ℕ} (hr : 1 ≤ r) :
-    (1 : ℝ) ≤ (r : ℝ) ^ fewTranslatesExp :=
-  one_le_pow₀ (mod_cast hr)
-
 variable {d : ℕ} {X : Finset (Fin d → ℤ)} {γ : ℝ} {r : ℕ}
-
-private lemma exists_translates_of_large_rank (hγ : 0 < γ) (hr : 1 ≤ r)
-    (hrank : r ≤ rank X) (hX : 20 * (r + 1) ^ 2 / γ ≤ #X)
-    (h : fewTranslatesThreshold * Real.log (2 * r) / r < γ / 4) :
-    ∃ T ⊆ X, #T ≤ translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp ∧
-      (1 - γ / 4) * (r + 1) * #X ≤ #(X + T) := by
-  have hX' : r / (2 * (γ / 4)) ≤ #X := by
-    grw [← hX]
-    rw [div_le_div_iff₀ (by positivity) hγ]
-    nlinarith [sq_nonneg (r : ℝ)]
-  obtain ⟨T, hT, hXT, hcard⟩ := exists_subset_card_add_ge_of_threshold_lt hr h hrank hX'
-  refine ⟨T, hT, ?_, hXT⟩
-  rw [mul_assoc]
-  exact hcard.trans (le_mul_of_one_le_left
-    (mul_nonneg (zero_le_one.trans one_le_fewTranslatesConst) (by positivity))
-    (one_le_translateFactor γ))
-
-private lemma le_translateFactor_mul (hr : 1 ≤ r) {a : ℝ} (ha : a ≤ translateFactor γ) :
-    a ≤ translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp :=
-  ha.trans <| (le_mul_of_one_le_right (Nat.cast_nonneg _) one_le_fewTranslatesConst).trans <|
-    le_mul_of_one_le_right
-      (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans one_le_fewTranslatesConst))
-      (one_le_pow_fewTranslatesExp hr)
-
-private lemma smallRankTranslates_le_translateFactor (hr : r ≤ smallRankBound γ) :
-    smallRankTranslates r γ ≤ translateFactor γ :=
-  (le_sup (f := fun r ↦ smallRankTranslates r γ) (mem_range.2 (Nat.lt_succ_of_le hr))).trans
-    (le_max_right _ _)
-
-private lemma exists_translates_of_small_rank (hγ : 0 < γ) (hr : 1 ≤ r) (hrank : r ≤ rank X)
-    (hX : 20 * (r + 1) ^ 2 / γ ≤ #X) (h : r ≤ smallRankBound γ) :
-    ∃ T ⊆ X, #T ≤ translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp ∧
-      (1 - γ / 4) * (r + 1) * #X ≤ #(X + T) := by
-  obtain ⟨T, hT, hcard, hXT⟩ := exists_subset_card_add_ge_of_le_rank hγ hrank hX
-  exact ⟨T, hT, le_translateFactor_mul hr
-    (mod_cast hcard.trans (smallRankTranslates_le_translateFactor h)), hXT⟩
 
 private lemma exists_translates_of_rank (hγ : 0 < γ) (hr : 1 ≤ r) (hrank : r ≤ rank X)
     (hX : 20 * (r + 1) ^ 2 / γ ≤ #X) :
-    ∃ T ⊆ X, #T ≤ translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp ∧
-      (1 - γ / 4) * (r + 1) * #X ≤ #(X + T) := by
-  obtain h | h := lt_or_ge (fewTranslatesThreshold * Real.log (2 * r) / r) (γ / 4)
-  · exact exists_translates_of_large_rank hγ hr hrank hX h
-  · exact exists_translates_of_small_rank hγ hr hrank hX (le_smallRankBound hγ hr h)
+    ∃ T ⊆ X, (#T : ℝ) ≤ 2 * r ∧ (1 - γ / 4) * (r + 1) * #X ≤ #(X + T) := by
+  obtain ⟨T, hT, hcard, hadd⟩ := exists_subset_card_add_ge_of_le_rank hr hrank
+  refine ⟨T, hT, mod_cast hcard, ?_⟩
+  have h1 : ((r + 1) * #X : ℝ) ≤ #(X + T) + (r + 2).choose 3 := mod_cast hadd
+  have h2 := choose_add_two_three_mul_six r
+  rw [div_le_iff₀ hγ] at hX
+  have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg _
+  nlinarith [mul_le_mul_of_nonneg_left hX (by positivity : (0 : ℝ) ≤ r + 1),
+    mul_nonneg hr0 hr0, mul_nonneg (mul_nonneg hr0 hr0) hr0]
 
 end Translates
 
@@ -197,28 +120,18 @@ end Pigeonhole
 
 section Supersaturation
 
-private lemma translateFactor_mul_threshold (γ : ℝ) {r : ℕ} (hr : 1 ≤ r) (n : ℝ) :
-    translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp *
-      (4 * supsatConst γ * n / r ^ fewTranslatesExp) = γ / 2 * n := by
-  have hM := zero_lt_one.trans_le (one_le_translateFactor γ)
-  have hC := zero_lt_one.trans_le one_le_fewTranslatesConst
-  have hr := zero_lt_one.trans_le (one_le_pow_fewTranslatesExp hr)
+private lemma two_mul_threshold (γ : ℝ) {r : ℕ} (hr : 1 ≤ r) (n : ℝ) :
+    2 * r * (4 * supsatConst γ * n / r) = γ / 2 * n := by
+  have hr' : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by grind)
   rw [supsatConst]
   field_simp
   ring
 
-private lemma supsatConst_nonneg {γ : ℝ} (hγ : 0 ≤ γ) : 0 ≤ supsatConst γ :=
-  div_nonneg hγ (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
-    (zero_le_one.trans one_le_fewTranslatesConst))
-
 lemma supsatConst_pos {γ : ℝ} (hγ : 0 < γ) : 0 < supsatConst γ :=
-  div_pos hγ (mul_pos (mul_pos (by norm_num) (zero_lt_one.trans_le (one_le_translateFactor γ)))
-    (zero_lt_one.trans_le one_le_fewTranslatesConst))
+  div_pos hγ (by norm_num)
 
-lemma supsatConst_le {γ : ℝ} (hγ : 0 < γ) : supsatConst γ ≤ γ / 8 := by
-  refine div_le_div_of_nonneg_left hγ.le (by norm_num) ?_
-  nlinarith [mul_le_mul (one_le_translateFactor γ) one_le_fewTranslatesConst zero_le_one
-    (by linarith [one_le_translateFactor γ])]
+lemma supsatConst_le {γ : ℝ} (hγ : 0 < γ) : supsatConst γ ≤ γ / 8 :=
+  div_le_div_of_nonneg_left hγ.le (by norm_num) (by norm_num)
 
 private lemma half_mul_lt_of_bounds {γ δ n ρ m s y t : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 2)
     (hδ : 0 < δ) (hδγ : δ < γ) (hn : 0 ≤ n) (hρ : 1 ≤ ρ) (hm : (1 - δ / 4) * n ≤ m)
@@ -235,8 +148,9 @@ private lemma twenty_mul_div_le {γ δ x n n' : ℝ} (hγ : 0 < γ) (hδγ : δ 
   nlinarith [mul_le_mul_of_nonneg_right hn' hγ.le]
 
 private lemma threshold_nonneg {γ : ℝ} (hγ : 0 ≤ γ) (r : ℕ) {n : ℝ} (hn : 0 ≤ n) :
-    0 ≤ 4 * supsatConst γ * n / r ^ fewTranslatesExp :=
-  div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (supsatConst_nonneg hγ)) hn) (by positivity)
+    0 ≤ 4 * supsatConst γ * n / r :=
+  div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (div_nonneg hγ (by norm_num))) hn)
+    (Nat.cast_nonneg r)
 
 variable {γ δ : ℝ} {d r : ℕ} {X Y : Finset (Fin d → ℤ)}
 
@@ -244,33 +158,31 @@ private lemma exists_lt_card_filter_of_subset (hγ : 0 < γ)
     (hγ' : γ < 1 / 2) (hδ : 0 < δ) (hδγ : δ < γ) (hr : 1 ≤ r) (hX : 40 * (r + 1) ^ 2 / γ ≤ #X)
     (hrob : HasRobustRank δ r X) (hY : #Y < (1 - γ) * (r + 1) * #X) {X' : Finset (Fin d → ℤ)}
     (hX' : X' ⊆ X) (hcard : (1 - δ / 4) * #X ≤ #X') :
-    ∃ x ∈ X', 4 * supsatConst γ * #X / r ^ fewTranslatesExp < #{y ∈ X' | y + x ∉ Y} := by
+    ∃ x ∈ X', 4 * supsatConst γ * #X / r < #{y ∈ X' | y + x ∉ Y} := by
   have hn : (0 : ℝ) ≤ #X := Nat.cast_nonneg _
   obtain ⟨T, hT, hcardT, hXT⟩ := exists_translates_of_rank hγ hr
     (hrob X' hX' (hcard.trans' (by nlinarith)))
     (twenty_mul_div_le hγ hδγ hγ' (by positivity) hX hcard)
-  have hlt : translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp *
-      (4 * supsatConst γ * #X / r ^ fewTranslatesExp) < #((X' + T) \ Y) := by
-    rw [translateFactor_mul_threshold γ hr]
+  have hlt : 2 * r * (4 * supsatConst γ * #X / r) < #((X' + T) \ Y) := by
+    rw [two_mul_threshold γ hr]
     exact half_mul_lt_of_bounds hγ hγ' hδ hδγ hn (by simp) hcard hXT hY
       (mod_cast card_le_card_sdiff_add_card)
   obtain ⟨x, hx, hlt⟩ := exists_lt_card_filter (threshold_nonneg hγ.le r hn) hcardT hlt
   exact ⟨x, hT hx, hlt⟩
 
-/-- **Theorem 2.4** (supersaturation), with the constants `supsatConst γ` and
-`fewTranslatesExp`. -/
+/-- **Theorem 2.4** (supersaturation), with the constant `supsatConst γ` and the exponent one. -/
 lemma le_card_of_hasRobustRank (hγ : 0 < γ) (hγ' : γ < 1 / 2) (hδ : 0 < δ) (hδγ : δ < γ)
     (hr : 1 ≤ r) (hX : 40 * (r + 1) ^ 2 / γ ≤ #X) (hrob : HasRobustRank δ r X)
     (hmiss : #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) ≤
-      supsatConst γ * δ / r ^ fewTranslatesExp * #X ^ 2) :
+      supsatConst γ * δ / r * #X ^ 2) :
     (1 - γ) * (r + 1) * #X ≤ #Y := by
   by_contra! hY
   have hn : (0 : ℝ) < #X := hX.trans_lt' (by positivity)
   have hlt := mul_lt_card_pairs_of_forall_subset (Y := Y) hδ (card_pos.1 (mod_cast hn))
     (threshold_nonneg hγ.le r hn.le) fun X' hX' hcard ↦
       exists_lt_card_filter_of_subset hγ hγ' hδ hδγ hr hX hrob hY hX' hcard
-  have heq : δ / 4 * #X * (4 * supsatConst γ * #X / r ^ fewTranslatesExp) =
-      supsatConst γ * δ / r ^ fewTranslatesExp * #X ^ 2 := by ring
+  have heq : δ / 4 * #X * (4 * supsatConst γ * #X / r) =
+      supsatConst γ * δ / r * #X ^ 2 := by ring
   linarith
 
 end Supersaturation

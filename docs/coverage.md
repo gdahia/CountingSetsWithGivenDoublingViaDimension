@@ -6,7 +6,7 @@ are relative to `CountingSetsWithGivenDoublingViaDimension/`.
 | Result | Lean | Module | Status |
 | --- | --- | --- | --- |
 | Theorem 1.1 | `exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le` | `Nat.lean` | proved |
-| Theorem 1.2 | `exists_subset_mul_card_le_card_add_and_card_le` | `Int.lean` | proved |
+| Theorem 1.2 | `exists_subset_mul_card_le_card_add_and_card_le` | `Int.lean` | proved, by the argument of Song |
 | Definition 2.1 | `box`, `boxFamily`, `boxSize` | `Count/FullRankSets.lean` | defined |
 | Lemma 2.2 (Freiman's lemma, cited) | `affineRank_add_one_mul_card_le`, `add_one_mul_card_le_of_le_rank` | `FreimanLemma/Basic.lean` | proved |
 | Inequality (4) | `card_sumsetFamily_le_sum` | `Count/FullRankSets.lean` | proved |
@@ -19,15 +19,15 @@ are relative to `CountingSetsWithGivenDoublingViaDimension/`.
 | Lemma 4.1 | `exists_robust_subset` | `Rank/Robust.lean` | proved |
 | Theorem 4.2 (Campos, cited) | `SumsetContainers.exists_family_card_le_exp_forall_exists_subset` | `ContainersForSumsets.Sumset.Containers` | from the `ContainersForSumsets` project |
 | Lemma 4.3 | `card_inter_add_bounds` | `Containers/ApproximateSumset.lean` | proved |
-| Theorem 5.1 (Jing–Mudgal, cited) | | | not used; `exists_subset_card_add_ge_of_le_rank` in `Translates/SmallRank.lean` takes its place |
-| Definition 5.2 | `fiber`, `fiberPairs` | `Translates/Fibers.lean` | defined |
-| Proposition 5.3 | `exists_card_add_ge_of_ker`, `affineRank_add_one_mul_sum_le` | `Translates/Fibers.lean`, `FreimanLemma/Basic.lean` | proved |
-| Theorem 5.4 (Bollobás–Leader–Tiba, cited) | `exists_subset_card_le_three_le_card_add` | `Translates/ThreeTranslates.lean` | proved |
-| Corollary 5.4.1 | `exists_subset_card_le_three_le_card_add_pi` | `Translates/ThreeTranslates.lean` | proved |
-| Proposition 5.5 | `sum_sup_card_fiber_add_le` | `Translates/Fibers.lean` | proved |
-| Theorem 5.6 (weak PFR, cited) | `exists_subset_rank_le_log` | `Translates/WeakPFR.lean` | from the `PFR` project |
-| Theorem 5.7 (Fox–Luo–Pham–Zhou, cited) | `exists_subset_card_add_ge` | `Translates/LargeDoubling.lean` | proved |
-| Proposition 5.8 (cited) | `exists_card_add_ge_of_many_fibers` | `Translates/Fibers.lean` | proved |
+| Theorem 5.1 (Jing–Mudgal, cited) | | | not needed |
+| Definition 5.2 | | | not needed |
+| Proposition 5.3 | | | not needed |
+| Theorem 5.4 (Bollobás–Leader–Tiba, cited) | | | not needed |
+| Corollary 5.4.1 | | | not needed |
+| Proposition 5.5 | | | not needed |
+| Theorem 5.6 (weak PFR, cited) | | | not needed |
+| Theorem 5.7 (Fox–Luo–Pham–Zhou, cited) | | | not needed |
+| Proposition 5.8 (cited) | | | not needed |
 | Theorem 6.1 (Chang, cited) | `ChangFreimanRuzsa.exists_tProperGAP_subset_dim_le_card_le` | `ChangFreimanRuzsa.Explicit` | from the `ChangFreimanRuzsa` project, with explicit constants |
 | Lemma 6.2 (Green–Hunter, cited) | | | not needed |
 | Theorem 7.1 | `sum_div_mul_choose_le_card_sumsetFamily`, `sum_mul_choose_le_card_sumsetFamily` | `SumsetFamily/Construction.lean` | proved |
@@ -39,13 +39,20 @@ are relative to `CountingSetsWithGivenDoublingViaDimension/`.
 
 ## Results not in the paper
 
-These take the place of the theorem of Jing and Mudgal in the proof of Theorem 2.4.
+These are from Zeyan Song, *Few translates via period lattices*, hexagon:2612.07036v1. They take the
+place of the arguments of Section 5 of the paper and of the theorem of Jing and Mudgal.
 
-| Result | Lean | Module |
+| Result of Song | Lean | Module |
 | --- | --- | --- |
-| Few translates for sets of rank at least `r`, with a bound depending on `r` and `γ` | `exists_subset_card_add_ge_of_le_rank`, `smallRankTranslates` | `Translates/SmallRank.lean` |
-| Disjoint translates of `B` outside `A + B` when `A + B` has smaller rank than `X` | `exists_translates_disjoint_add` | `Translates/DisjointTranslates.lean` |
-| Ruzsa's asymmetric form of Freiman's lemma for finite subsets of `Fin d → ℤ` | `max_card_add_mul_min_card_le_of_le_rank` | `FreimanLemma/Asymmetric.lean` |
+| Theorem 1.1, with the periods stopped after `r` steps | `exists_subset_card_le_two_mul_forall_le_card_add`, `exists_subset_card_add_ge_of_le_rank` | `Translates/FewTranslates.lean` |
+| Lemma 2.1 and Corollary 2.2 | `sum_card_image_mk_le_card_add` | `Translates/Periods.lean` |
+| Lemma 2.3 | `exists_basis_forall_mem_extremePoints` | `Translates/VertexBasis.lean` |
+| Lemma 3.1 (Heller, cited) | `card_le_of_isUnimodularFamily` | `Translates/Heller.lean` |
+
+Theorem 1.1 of Song is for a full-dimensional polytope `P`, with `d` the dimension. Here `Q` is any
+finite set of rank at least `r ≥ 1` in a finite-dimensional real vector space and `P` is its convex
+hull. The `2 * r` translates lie in `Q` and the loss is `(r + 2).choose 3`. Proposition 5.1 of Song,
+the sharpness of `2 * d`, is not formalized.
 
 ## Differences from the paper
 
@@ -53,25 +60,15 @@ These take the place of the theorem of Jing and Mudgal in the proof of Theorem 2
   factor `2 ^ o(k)` is replaced by the bounds `2 ^ (-(ε k * k))` and `2 ^ (ε k * k)` with `ε k`
   tending to zero and independent of `n` and `m`. The proof takes `ε = mainError`. The exponent `α`
   is `1 / 2000`.
-- **Theorem 1.2** needs `1 ≤ r`. The constant `C` of the paper is replaced by `4000` in the lower
-  bound for `γ` and by `12 * 28 ^ 204 * r ^ 206` in the bound for `#T`.
+- **Theorem 1.2** needs `1 ≤ r`. The constant `C` of the paper is replaced by `1` in the lower bound
+  for `γ`, and the bound on `#T` is `2 * r ^ 3`. If `(r + 2).choose 3 ≤ γ * (r + 1) * #X`, the `2 * r`
+  translates of the theorem of Song suffice. Otherwise `#X ≤ 2 * r ^ 3`, and `T = X` works by
+  Freiman's lemma.
 - **Theorem 2.4** needs `1 ≤ r` and does not need `Y ⊆ X + X`. The proof bounds the set of
-  translates with many missing sums directly, without the iteration of the paper. For ranks
-  `r ≤ 128 * 4000 ^ 2 / γ ^ 2`, where Theorem 1.2 does not apply, the paper takes the translates
-  from the theorem of Jing and Mudgal (Theorem 5.1). The formalization does not use that theorem. It
-  proves `exists_subset_card_add_ge_of_le_rank`: a set `X : Finset (Fin d → ℤ)` of rank at least `r`
-  with `20 * (r + 1) ^ 2 / γ ≤ #X` has a subset `T` of at most `smallRankTranslates r γ` elements
-  with `(1 - γ / 4) * (r + 1) * #X ≤ #(X + T)`. The proof applies Theorem 2 of Bollobás, Leader and
-  Tiba, *Large sumsets from medium-sized subsets*, to the pair `(X, X)` with `σ = 2 * (r + 1)` and
-  `ε = γ / 16`. This gives subsets `A₀` and `B₀` of `X` and a bounded `A' ⊆ A₀` with `#(A' + B₀)`
-  close to `#(A₀ + B₀)`. Ruzsa's asymmetric form of Freiman's lemma (I. Z. Ruzsa, *Sum of sets in
-  several dimensions*, Combinatorica 14 (1994), 485–490) bounds `#(A₀ + B₀)` from below in terms of
-  the rank `ρ` of `A₀ + B₀`. If `ρ < r`, then `r - ρ` further points of `X` give translates of `B₀`
-  that are pairwise disjoint and disjoint from `A₀ + B₀`. The bound on `#T` depends on `γ` as well
-  as on `r`, and it is of tower type, because the constant of the theorem of Bollobás, Leader and
-  Tiba comes from the triangle removal lemma. So `supsatConst γ`, the constant `c(γ)` of Theorem
-  2.4, and `containersConst γ`, the constant `M(γ)` of Theorem 3.1, are explicit but of tower type
-  in `1 / γ`.
+  translates with many missing sums directly, without the iteration of the paper. It takes the
+  translates from the theorem of Song for every rank, so the exponent of `r` is `1` and
+  `supsatConst γ`, the constant `c(γ)`, is `γ / 16`. Accordingly `containersExp`, the constant `C` of
+  Theorem 3.1, is `3`.
 - **Theorem 4.2** is used for every `m`, without the lower bound `(log #Y) ^ 2 ≤ m`, and for every
   finite `I` with `J + J ⊆ I`.
 - **Theorem 3.2** and **Definition 2.1** use coordinates between `0` and
@@ -83,10 +80,6 @@ These take the place of the theorem of Jing and Mudgal in the proof of Theorem 2
 - **Lemma 4.1** needs neither full rank nor `δ < 1 / d`.
 - **Lemma 4.3** assumes `δ < γ` and `(1 - δ * d) * #X ≤ #X'`, which the paper's proof uses, and
   neither `#Y ≤ m` nor `k ≤ m`.
-- **Proposition 5.3** is for `X : Finset (Fin d → ℤ)` and a linear map `p` on `Fin d → ℝ`. The
-  subspace `W` of the paper is the kernel of `p`, and `Z` is the image of `X` under `p`.
-- **Theorem 5.4** is proved in any linearly ordered abelian group, by averaging over the residues
-  modulo `max B - min B`.
 - **Appendix A**: binomial coefficients with real upper index are taken at the floor. The condition
   that `k` is large, `σ ≤ k ^ α` and `γ > k ^ (-1 / 2)` is replaced by the inequalities among the
   hypotheses of the three lemmas.
