@@ -49,11 +49,11 @@ private lemma exists_translates_of_rank (hγ : 0 < γ) (hr : 1 ≤ r) (hrank : r
     ∃ T ⊆ X, (#T : ℝ) ≤ 2 * r ∧ (1 - γ / 4) * (r + 1) * #X ≤ #(X + T) := by
   obtain ⟨T, hT, hcard, hadd⟩ := exists_subset_card_add_ge_of_le_rank hr hrank
   refine ⟨T, hT, mod_cast hcard, ?_⟩
-  have h1 : ((r + 1) * #X : ℝ) ≤ #(X + T) + (r + 2).choose 3 := mod_cast hadd
-  have h2 := choose_add_two_three_mul_six r
   rw [div_le_iff₀ hγ] at hX
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg _
-  nlinarith [mul_le_mul_of_nonneg_left hX (by positivity : (0 : ℝ) ≤ r + 1),
+  nlinarith [(mod_cast hadd : ((r + 1) * #X : ℝ) ≤ #(X + T) + (r + 2).choose 3),
+    choose_add_two_three_mul_six r,
+    mul_le_mul_of_nonneg_left hX (by positivity : (0 : ℝ) ≤ r + 1),
     mul_nonneg hr0 hr0, mul_nonneg (mul_nonneg hr0 hr0) hr0]
 
 end Translates

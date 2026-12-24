@@ -6,11 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
-public import Mathlib.Analysis.Convex.Extreme
+import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.Algebra.Module.Submodule.Union
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Supporting hyperplanes of finite sets
@@ -23,8 +22,8 @@ separated from it by a hyperplane containing at least `affineRank Z'` points of 
 ## Main statements
 
 * `exists_forall_add_notMem_add`: the translates outside `Z' + Z'`.
-* `exists_card_eq_forall_add_notMem_add`: Proposition B.1.
-* `exists_hyperplane_of_mem_extremePoints`: Observation B.2.
+* `add_notMem_add_of_notMem_affineSpan`: the same for `v` outside the affine span of `Z'`.
+* `exists_dual_injOn`: a linear functional that is injective on a finite set.
 -/
 
 public section
@@ -196,43 +195,5 @@ lemma add_notMem_add_of_notMem_affineSpan {Z : Finset E} {u v : E}
   obtain ⟨w, hw, rfl⟩ := hdir
   rw [← direction_affineSpan] at hw
   exact hv (AffineSubspace.vadd_mem_of_mem_direction hw (subset_affineSpan ℝ _ ha))
-
-variable {d : ℕ}
-
-private lemma exists_dual_lt_of_mem_extremePoints {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
-    (hv : v ∈ (convexHull ℝ (Z : Set (Fin d → ℝ))).extremePoints ℝ) :
-    ∃ f₀ : Dual ℝ (Fin d → ℝ), ∀ z ∈ Z.erase v, f₀ z < f₀ v := by
-  obtain ⟨-, hv'⟩ := (convex_convexHull ℝ _).mem_extremePoints_iff_mem_sdiff_convexHull_sdiff.1 hv
-  have hsub : (Z.erase v : Set (Fin d → ℝ)) ⊆ convexHull ℝ (Z : Set (Fin d → ℝ)) \ {v} := by
-    rw [coe_erase]
-    exact Set.sdiff_subset_sdiff_left (subset_convexHull ℝ _)
-  obtain ⟨f, u, hlt, hu⟩ := geometric_hahn_banach_closed_point (convex_convexHull ℝ _)
-    ((Z.erase v).finite_toSet.isClosed_convexHull ℝ) (mt (convexHull_mono hsub ·) hv')
-  exact ⟨f.toLinearMap, fun z hz ↦ (hlt z (subset_convexHull ℝ _ hz)).trans hu⟩
-
-/-- **Observation B.2**. If `v` is a vertex of the convex hull of `Z`, then some hyperplane has `v`
-strictly on one side and `Z.erase v` on the other, and contains at least `affineRank (Z.erase v)`
-points of `Z.erase v`. -/
-lemma exists_hyperplane_of_mem_extremePoints {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
-    (hv : v ∈ (convexHull ℝ (Z : Set (Fin d → ℝ))).extremePoints ℝ) :
-    ∃ (f : Dual ℝ (Fin d → ℝ)) (c : ℝ), (∀ z ∈ Z.erase v, f z ≤ c) ∧ c < f v ∧
-      affineRank (Z.erase v : Set (Fin d → ℝ)) ≤ #{z ∈ Z.erase v | f z = c} := by
-  obtain ⟨f₀, h₀⟩ := exists_dual_lt_of_mem_extremePoints hv
-  exact exists_hyperplane_of_forall_lt h₀
-
-/-- **Proposition B.1**. If `v` is a vertex of the convex hull of `Z` and removing it does not lower
-the rank of `Z`, then `Z` has `affineRank Z + 1` elements `u` with
-`v + u ∉ Z.erase v + Z.erase v`. -/
-lemma exists_card_eq_forall_add_notMem_add {Z : Finset (Fin d → ℝ)} {v : Fin d → ℝ}
-    (hv : v ∈ (convexHull ℝ (Z : Set (Fin d → ℝ))).extremePoints ℝ)
-    (hrank : affineRank (Z.erase v : Set (Fin d → ℝ)) = affineRank (Z : Set (Fin d → ℝ))) :
-    ∃ U ⊆ Z, #U = affineRank (Z : Set (Fin d → ℝ)) + 1 ∧
-      ∀ u ∈ U, v + u ∉ Z.erase v + Z.erase v := by
-  obtain ⟨f₀, h₀⟩ := exists_dual_lt_of_mem_extremePoints hv
-  obtain ⟨U, hU, hcard, hadd⟩ :=
-    exists_forall_add_notMem_add (extremePoints_convexHull_subset hv) h₀
-  rw [hrank] at hcard
-  obtain ⟨U', hU', hcard'⟩ := exists_subset_card_eq hcard
-  exact ⟨U', hU'.trans hU, hcard', fun u hu ↦ hadd u (hU' hu)⟩
 
 end CountingDoubling
