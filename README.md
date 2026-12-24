@@ -34,15 +34,8 @@ $$\left\lvert X + T \right\rvert \ge (1 - \gamma) (r + 1) \left\lvert X \right\r
 
 where $\log$ is the natural logarithm.
 
-The paper proves Theorem 1.2 with the weak polynomial Freiman–Ruzsa theorem. The formalization
-follows instead Zeyan Song, *Few translates via period lattices*
-([hexagon:2612.07036](https://hexagonmath.org/2612.07036v1)). If $X$ has rank at least $r \ge 1$,
-then some $T \subseteq X$ with $\left\lvert T \right\rvert \le 2 r$ satisfies
-
-$$\left\lvert X + T \right\rvert \ge (r + 1) \left\lvert X \right\rvert - \binom{r + 2}{3}$$
-
-(`CountingDoubling.exists_subset_card_add_ge_of_le_rank`). This implies Theorem 1.2 and is also what
-the proof of Theorem 1.1 uses.
+The formalization proves Theorem 1.2 by the argument of Zeyan Song, *Few translates via period
+lattices* ([hexagon:2612.07036](https://hexagonmath.org/2612.07036v1)).
 
 [Challenge.lean](CountingSetsWithGivenDoublingViaDimensionPalomar/Challenge.lean) contains these two
 statements in terms of Mathlib, under the library names with a prime and with `sorry` placeholders.
@@ -58,7 +51,7 @@ depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 | `FreimanLemma/` | Freiman's lemma and the separation arguments behind it |
 | `AffineImages.lean` | The number of affine images of a set of full rank in an interval |
 | `SumsetFamily/` | The family of Theorem 1.1, its extremal construction and the binomial estimates |
-| `Translates/` | The theorem of Song: periods, Heller's bound, the basis of vertices and large sumsets |
+| `Translates/` | The theorem of Song: periods, Heller's bound and the basis of vertices |
 | `Supersaturation.lean` | Sets that contain most sums of a set of robust rank |
 | `Containers/` | Containers for sets of full rank with a small sumset |
 | `FreimanTheorem.lean` | Freiman's theorem with a model of full rank |
@@ -66,9 +59,8 @@ depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 | `Nat.lean` | Theorem 1.1 |
 | `Int.lean` | Theorem 1.2 |
 
-[docs/coverage.md](docs/coverage.md) lists the Lean name of each numbered result of the paper and
-the differences from the paper. [formalization.yaml](formalization.yaml) records the sources, the
-dependencies, the scope, and the use of AI coding agents.
+[formalization.yaml](formalization.yaml) records the sources, the dependencies, the scope, and the
+use of AI coding agents.
 
 ## Verification
 

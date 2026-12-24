@@ -167,8 +167,4 @@ least `r`. -/
 def HasRobustRank (δ : ℝ) (r : ℕ) (X : Finset (ι → ℤ)) : Prop :=
   ∀ X' ⊆ X, (1 - δ) * #X ≤ #X' → r ≤ rank X'
 
-lemma HasRobustRank.mono {δ : ℝ} {r r' : ℕ} {X : Finset (ι → ℤ)} (h : HasRobustRank δ r X)
-    (hr : r' ≤ r) : HasRobustRank δ r' X :=
-  fun X' hX' hcard ↦ hr.trans (h X' hX' hcard)
-
 end CountingDoubling

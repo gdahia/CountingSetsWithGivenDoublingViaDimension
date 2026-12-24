@@ -6,9 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
-public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.Real.Sqrt
 import ContainersForSumsets.Sumset.Containers
 import CountingSetsWithGivenDoublingViaDimension.Containers.ApproximateSumset
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
