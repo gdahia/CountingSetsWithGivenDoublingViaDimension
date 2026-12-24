@@ -5,7 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Translates.FewTranslates
+public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Real.Sqrt
 import ContainersForSumsets.Sumset.Containers
 import CountingSetsWithGivenDoublingViaDimension.Containers.ApproximateSumset
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
@@ -36,7 +39,7 @@ open scoped Pointwise
 namespace CountingDoubling
 
 /-- The exponent of `d` in the bound on the number of containers. -/
-@[expose] def containersExp : ℕ := fewTranslatesExp + 2
+@[expose] def containersExp : ℕ := 3
 
 /-- The constant `M(γ)` in the bound on the number of containers. -/
 noncomputable def containersConst (γ : ℝ) : ℝ :=
@@ -91,14 +94,14 @@ private lemma robustDelta_mul_mul {γ σ : ℝ} (hσ : 0 < σ) {d : ℕ} (hd : 1
   field_simp
 
 private lemma two_mul_epsSq_eq {γ σ : ℝ} (hγ : 0 < γ) {d : ℕ} (hd : (0 : ℝ) < d) :
-    2 * epsSq γ σ d = supsatConst γ * robustDelta γ σ d / d ^ fewTranslatesExp := by
+    2 * epsSq γ σ d = supsatConst γ * robustDelta γ σ d / d := by
   have hc := supsatConst_pos hγ
-  rw [epsSq, robustDelta, containersExp, pow_add]
+  rw [epsSq, robustDelta, containersExp]
   field_simp
 
 private lemma two_mul_epsSq_le {γ σ : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) {d r : ℕ}
     (hr : 1 ≤ r) (hrd : r ≤ d) :
-    2 * epsSq γ σ d ≤ supsatConst γ * robustDelta γ σ d / r ^ fewTranslatesExp := by
+    2 * epsSq γ σ d ≤ supsatConst γ * robustDelta γ σ d / r := by
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   have hδ := robustDelta_pos hγ hσ (hr.trans hrd)
   have hc := supsatConst_pos hγ
@@ -188,7 +191,7 @@ private lemma forty_mul_div_le {γ k x : ℝ} {d : ℕ} (hγ : 0 < γ) (hd : 1 �
 private lemma epsSq_mul_le {γ σ : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) {d : ℕ} (hd : 1 ≤ d) (x : ℝ) :
     epsSq γ σ d * x ^ 2 ≤ supsatConst γ * robustDelta γ σ d * x ^ 2 := by
   have h := two_mul_epsSq_le hγ hσ le_rfl hd
-  rw [Nat.cast_one, one_pow, div_one] at h
+  rw [Nat.cast_one, div_one] at h
   gcongr
   linarith [epsSq_pos hγ hσ hd]
 
@@ -230,7 +233,7 @@ private lemma missing_robust_le {γ σ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
     (hcard : (1 - robustDelta γ σ d * d) * #X ≤ #X') (hr : 1 ≤ rank X') (hrd : rank X' ≤ d)
     (hmiss : #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) ≤ epsSq γ σ d * #X ^ 2) :
     #((X' ×ˢ X').filter fun (a, b) ↦ a + b ∉ Y ∩ (X' + X')) ≤
-      supsatConst γ * robustDelta γ σ d / rank X' ^ fewTranslatesExp * #X' ^ 2 := by
+      supsatConst γ * robustDelta γ σ d / rank X' * #X' ^ 2 := by
   have hσ0 : 0 < σ := by linarith
   have h2 : (#X : ℝ) ^ 2 ≤ 2 * #X' ^ 2 :=
     sq_le_two_mul_sq (by linarith [robustDelta_mul_le hγ hσ hd]) (Nat.cast_nonneg _) hcard

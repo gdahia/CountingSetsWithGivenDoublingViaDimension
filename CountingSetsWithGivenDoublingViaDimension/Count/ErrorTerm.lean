@@ -180,18 +180,18 @@ private lemma sqrt_mul_logBoxBound_le {k : ℕ} (hk : 1 ≤ k) :
 private lemma eventually_containers_le : ∀ᶠ k : ℕ in atTop,
     (2 * (k : ℝ) ^ alpha) ^ containersExp * √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3) ≤
       (k : ℝ) ^ (13 / 16 : ℝ) := by
-  filter_upwards [eventually_const_mul_rpow_le (2 ^ 208 * boxConst ^ 2)
-    (p := 241 * alpha + 1 / 2) (q := 13 / 16) (by norm_num [alpha]),
+  filter_upwards [eventually_const_mul_rpow_le (2 ^ 3 * boxConst ^ 2)
+    (p := 36 * alpha + 1 / 2) (q := 13 / 16) (by norm_num [alpha]),
     eventually_ge_atTop 1] with k hk hk1
-  have h241 : (k : ℝ) ^ (241 * alpha) = ((k : ℝ) ^ alpha) ^ 241 :=
-    mod_cast rpow_natCast_mul_alpha k 241
-  rw [Real.rpow_add (mod_cast hk1), h241, ← Real.sqrt_eq_rpow] at hk
+  have h36 : (k : ℝ) ^ (36 * alpha) = ((k : ℝ) ^ alpha) ^ 36 :=
+    mod_cast rpow_natCast_mul_alpha k 36
+  rw [Real.rpow_add (mod_cast hk1), h36, ← Real.sqrt_eq_rpow] at hk
   calc (2 * (k : ℝ) ^ alpha) ^ containersExp * √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3)
-      ≤ (2 * (k : ℝ) ^ alpha) ^ 208 * (boxConst ^ 2 * ((k : ℝ) ^ alpha) ^ 33 * √k) := by
-        simp only [containersExp, fewTranslatesExp, Nat.reduceAdd]
+      ≤ (2 * (k : ℝ) ^ alpha) ^ 3 * (boxConst ^ 2 * ((k : ℝ) ^ alpha) ^ 33 * √k) := by
+        rw [containersExp]
         gcongr
         exact sqrt_mul_logBoxBound_le hk1
-    _ = 2 ^ 208 * boxConst ^ 2 * (((k : ℝ) ^ alpha) ^ 241 * √k) := by ring
+    _ = 2 ^ 3 * boxConst ^ 2 * (((k : ℝ) ^ alpha) ^ 36 * √k) := by ring
     _ ≤ (k : ℝ) ^ (13 / 16 : ℝ) := hk
 
 /-! ### The sequence `γ(k)` -/

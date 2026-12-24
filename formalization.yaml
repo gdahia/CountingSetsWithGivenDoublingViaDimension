@@ -8,8 +8,8 @@ project:
     given doubling. For m ≤ n/4 and m ≤ k^(1 + 1/2000), the number of k-subsets A of {1, ..., n}
     with |A + A| ≤ m is 2^o(k) times a sum, over the dimensions d allowed by Freiman's lemma, of
     n^(d + 1) times a binomial coefficient. The second result is Freiman's lemma via few
-    translates: if a finite set X in ℤ^d has rank at least r, γ > 4000 log(2r)/r and
-    |X| ≥ r/(2γ), then some T ⊆ X with at most 12 · 28^204 r^206 elements satisfies
+    translates: if a finite set X in ℤ^d has rank at least r, γ > log(2r)/r and
+    |X| ≥ r/(2γ), then some T ⊆ X with at most 2 r^3 elements satisfies
     |X + T| ≥ (1 - γ)(r + 1)|X|.
   authors:
     - "Gabriel Dahia"
@@ -52,49 +52,16 @@ sources:
     type: "paper"
     relationship: "background"
     note: "The proof of Theorem 1.1 uses the container theorem for sumsets of this paper."
-  - title: "Large sumsets from small subsets"
+  - title: "Few translates via period lattices"
     authors:
-      - "Béla Bollobás"
-      - "Imre Leader"
-      - "Marius Tiba"
-    id: "https://doi.org/10.1007/s11856-025-2736-z"
+      - "Zeyan Song"
+    id: "https://hexagonmath.org/2612.07036v1"
     type: "paper"
     relationship: "background"
     note: >-
-      The proof of Theorem 1.2 uses Theorem 1 of this paper, which is proved here by a different
-      argument.
-  - title: "Large sumsets from medium-sized subsets"
-    authors:
-      - "Béla Bollobás"
-      - "Imre Leader"
-      - "Marius Tiba"
-    id: "https://arxiv.org/abs/2206.09366"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      The proof of Theorem 1.1 uses Theorem 2 of this paper for sets of small rank, where the
-      source uses a theorem of Jing and Mudgal.
-  - title: "Sum of sets in several dimensions"
-    authors:
-      - "Imre Z. Ruzsa"
-    id: "https://doi.org/10.1007/BF01302969"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      The proof of Theorem 1.1 uses the asymmetric form of Freiman's lemma of this paper for sets
-      of small rank.
-  - title: "Small subsets with large sumset: beyond the Cauchy-Davenport bound"
-    authors:
-      - "Jacob Fox"
-      - "Sammy Luo"
-      - "Huy Tuan Pham"
-      - "Yunkun Zhou"
-    id: "https://doi.org/10.1017/s0963548324000014"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      The proof of Theorem 1.2 uses Theorem 1.1 of this paper, which is proved here with the
-      constant 1/14.
+      The proofs of Theorems 1.1 and 1.2 use Theorem 1.1 of this paper, which is proved here, in
+      place of the arguments of the source for sumsets with few translates. The paper states that
+      its proofs were developed with an AI model and checked by its author.
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -103,30 +70,12 @@ related_formalizations:
       The statements use Mathlib's pointwise sums of finite sets, binomial coefficients, real
       powers and affine spans. The proofs also use its linear algebra, convexity and real
       analysis.
-  - id: "https://github.com/teorth/pfr"
-    relationship: "builds-on"
-    note: >-
-      The proof of Theorem 1.2 uses its weak polynomial Freiman-Ruzsa theorem over the integers.
-      PFR declares Submodule.finrank, as does APAP, a dependency of ChangFreimanRuzsa, and
-      MeasureTheory.Measure.support, as does Mathlib. The library imports PFR and
-      ChangFreimanRuzsa privately in different modules, and a file outside the module system
-      that imports the library or Solution.lean fails to load.
   - id: "https://github.com/gdahia/ChangFreimanRuzsa"
     relationship: "builds-on"
     note: "The proof of Theorem 1.1 uses its version of Chang's theorem for sets of integers."
   - id: "https://github.com/gdahia/ContainersForSumsets"
     relationship: "builds-on"
     note: "The proof of Theorem 1.1 uses its container theorem for sumsets in abelian groups."
-  - id: "https://github.com/gdahia/LargeSumsetsFromMediumSizedSubsets"
-    relationship: "builds-on"
-    note: >-
-      The proof of Theorem 1.1 uses its version of Theorem 2 of Bollobás, Leader and Tiba, Large
-      sumsets from medium-sized subsets, for sets of small rank.
-  - id: "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
-    relationship: "builds-on"
-    note: >-
-      The proof of Theorem 1.1 uses its version of Ruzsa's asymmetric form of Freiman's lemma for
-      sets of small rank.
 
 status:
   scope: >-
@@ -141,7 +90,7 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5", "Claude Opus 5.6"]
+      models: ["Claude Opus 5.5", "Claude Opus 5.6", "Claude Sonnet 5.6"]
       framework: "Claude Code"
       tool_setup: "Lean 4, Mathlib, shell, the arXiv sources of the paper and of the cited papers."
       cost:
@@ -149,7 +98,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Eight instructions in turn. The first asked the agent to formalize every result proved in
+        Nine instructions in turn. The first asked the agent to formalize every result proved in
         the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
         Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
         and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
@@ -163,7 +112,8 @@ automation:
         Pham and Zhou in this repository. The eighth asked it to adjust the project to the
         author's standards for Lean formalizations and Palomar submissions. During this task the
         author chose Theorems 1.1 and 1.2 as the results to present, and asked for statements
-        without definitions of their own.
+        without definitions of their own. The ninth asked it to replace the argument for Freiman's
+        lemma via few translates by that of Song.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
@@ -174,7 +124,9 @@ automation:
     followed, it reorganized the library by mathematical object and stage of the proof, rewrote
     proofs and docstrings, made auxiliary results private, moved Challenge.lean and Solution.lean
     into CountingSetsWithGivenDoublingViaDimensionPalomar/, and reduced them, the README and this
-    file to the two main theorems, stated with Mathlib alone. Every proof is checked by Lean.
+    file to the two main theorems, stated with Mathlib alone. For the ninth instruction it formalized
+    the theorem of Song, removed the modules and dependencies of the earlier argument and improved
+    the constants of Theorem 1.2. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -184,8 +136,8 @@ fidelity:
     stated for k ≥ 2. For k = 1 the sum is empty and the count is not zero.
 
     Theorem 1.2. The paper states it with one constant C, for γ > C log(2r)/r and with
-    |T| ≤ C r^C. The formalization states it with explicit constants, for γ > 4000 log(2r)/r and
-    with |T| ≤ 12 · 28^204 r^206. It is stated for r ≥ 1. The rank of X is written as the
+    |T| ≤ C r^C. The formalization states it with explicit constants, for γ > log(2r)/r and
+    with |T| ≤ 2 r^3. It is stated for r ≥ 1. The rank of X is written as the
     dimension over ℝ of the direction of the affine span of X.
 
 review:
@@ -208,5 +160,5 @@ alignment:
       note: "For r ≥ 1, with explicit constants in place of C."
 
 acknowledgements: >-
-  Lean 4 and Mathlib; the PFR project of Terence Tao and collaborators; the APAP project of Yaël
+  Lean 4 and Mathlib; the APAP project of Yaël
   Dillies and Bhavik Mehta; the Tau Ceti project; the Palomar registry template.

@@ -10,18 +10,6 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
-# Source of the weak polynomial Freiman–Ruzsa theorem over the integers.
-[[require]]
-name = "PFR"
-git = "https://github.com/teorth/pfr.git"
-rev = "f494b1178185ae80757f60a08276e1b2fbdbc66f"
-
-# Pinned to the revision in PFR's manifest.
-[[require]]
-name = "AddCombi"
-git = "https://github.com/leanprover-community/add-combi.git"
-rev = "c5d9da6f4ecf55690b1285bbe0fd70f810850ee7"
-
 # Source of Chang's theorem for sets of integers, with the bound linear in `|X|`. It brings in
 # APAP and Tau Ceti.
 [[require]]
@@ -34,19 +22,6 @@ rev = "da628e51daae8e69d9b9801f6fac2e7d82350d18"
 name = "ContainersForSumsets"
 git = "https://github.com/gdahia/ContainersForSumsets"
 rev = "3f3ae3efc671a5b43faad6d9edc4f174a68235f4"
-
-# Source of Theorem 2 of Bollobás, Leader and Tiba, *Large sumsets from medium-sized subsets*. It
-# brings in LargeSumsetsFromSmallSubsets.
-[[require]]
-name = "LargeSumsetsFromMediumSizedSubsets"
-git = "https://github.com/gdahia/LargeSumsetsFromMediumSizedSubsets"
-rev = "a290fc9553966a4dee07ef9b21ffa45ad5769b4e"
-
-# Source of Ruzsa's asymmetric form of Freiman's lemma.
-[[require]]
-name = "SumOfSetsInSeveralDimensions"
-git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
-rev = "24fcd0e57388a656c971fb54d47881123bc35128"
 
 [[require]]
 name = "checkdecls"

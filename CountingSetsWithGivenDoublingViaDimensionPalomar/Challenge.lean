@@ -44,16 +44,15 @@ theorem exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le' :
               ((m + (d + 1).choose 2 - (d - 1) * k) / 2 + 1 - d).choose (k - d + 1) := by
   sorry
 
-/-- **Theorem 1.2**. Let `1 ≤ r` and `4000 * log (2 * r) / r < γ`, and let `X : Finset (Fin d → ℤ)`
-have at least `r / (2 * γ)` elements and an affine span over `ℝ` of dimension at least `r`. Then
-some `T ⊆ X` with at most `12 * 28 ^ 204 * r ^ 206` elements satisfies
-`(1 - γ) * (r + 1) * #X ≤ #(X + T)`. -/
+/-- **Theorem 1.2**. Let `1 ≤ r` and `log (2 * r) / r < γ`, and let `X : Finset (Fin d → ℤ)` have at
+least `r / (2 * γ)` elements and an affine span over `ℝ` of dimension at least `r`. Then some
+`T ⊆ X` with at most `2 * r ^ 3` elements satisfies `(1 - γ) * (r + 1) * #X ≤ #(X + T)`. -/
 theorem exists_subset_mul_card_le_card_add_and_card_le' {d r : ℕ} (hr : 1 ≤ r) {γ : ℝ}
-    (hγ : 4000 * log (2 * r) / r < γ) {X : Finset (Fin d → ℤ)}
+    (hγ : log (2 * r) / r < γ) {X : Finset (Fin d → ℤ)}
     (hrank : r ≤ Module.finrank ℝ (vectorSpan ℝ
       ((fun (x : Fin d → ℤ) i ↦ (x i : ℝ)) '' (X : Set (Fin d → ℤ)))))
     (hX : r / (2 * γ) ≤ #X) :
-    ∃ T ⊆ X, (1 - γ) * (r + 1) * #X ≤ #(X + T) ∧ #T ≤ 12 * 28 ^ 204 * (r : ℝ) ^ 206 := by
+    ∃ T ⊆ X, (1 - γ) * (r + 1) * #X ≤ #(X + T) ∧ #T ≤ 2 * (r : ℝ) ^ 3 := by
   sorry
 
 end CountingDoubling

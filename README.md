@@ -26,13 +26,23 @@ $$\lambda(d) = \left\lfloor \frac{m - (d - 1) k + \binom{d + 1}{2}}{2} \right\rf
 
 **Theorem 1.2** (`CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le`). Let $r \ge 1$
 and let $X$ be a finite subset of $\mathbb{Z}^d$ whose affine span over $\mathbb{R}$ has dimension
-at least $r$. If $\gamma > 4000 \log(2 r) / r$ and
+at least $r$. If $\gamma > \log(2 r) / r$ and
 $\left\lvert X \right\rvert \ge r / (2 \gamma)$, then there is $T \subseteq X$ with
 
 $$\left\lvert X + T \right\rvert \ge (1 - \gamma) (r + 1) \left\lvert X \right\rvert
-\quad \text{and} \quad \left\lvert T \right\rvert \le 12 \cdot 28^{204} r^{206},$$
+\quad \text{and} \quad \left\lvert T \right\rvert \le 2 r^3,$$
 
 where $\log$ is the natural logarithm.
+
+The paper proves Theorem 1.2 with the weak polynomial Freiman–Ruzsa theorem. The formalization
+follows instead Zeyan Song, *Few translates via period lattices*
+([hexagon:2612.07036](https://hexagonmath.org/2612.07036v1)). If $X$ has rank at least $r \ge 1$,
+then some $T \subseteq X$ with $\left\lvert T \right\rvert \le 2 r$ satisfies
+
+$$\left\lvert X + T \right\rvert \ge (r + 1) \left\lvert X \right\rvert - \binom{r + 2}{3}$$
+
+(`CountingDoubling.exists_subset_card_add_ge_of_le_rank`). This implies Theorem 1.2 and is also what
+the proof of Theorem 1.1 uses.
 
 [Challenge.lean](CountingSetsWithGivenDoublingViaDimensionPalomar/Challenge.lean) contains these two
 statements in terms of Mathlib, under the library names with a prime and with `sorry` placeholders.
@@ -45,10 +55,10 @@ depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 | Files in `CountingSetsWithGivenDoublingViaDimension/` | Contents |
 | --- | --- |
 | `Rank/` | The dimension of the affine span, and subsets whose rank is robust |
-| `FreimanLemma/` | Freiman's lemma, with weights and for two different sets |
+| `FreimanLemma/` | Freiman's lemma and the separation arguments behind it |
 | `AffineImages.lean` | The number of affine images of a set of full rank in an interval |
 | `SumsetFamily/` | The family of Theorem 1.1, its extremal construction and the binomial estimates |
-| `Translates/` | Large sumsets from few translates |
+| `Translates/` | The theorem of Song: periods, Heller's bound, the basis of vertices and large sumsets |
 | `Supersaturation.lean` | Sets that contain most sums of a set of robust rank |
 | `Containers/` | Containers for sets of full rank with a small sumset |
 | `FreimanTheorem.lean` | Freiman's theorem with a model of full rank |
