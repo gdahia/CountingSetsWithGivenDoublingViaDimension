@@ -98,7 +98,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Twelve instructions in turn. The first asked the agent to formalize every result proved in
+        Fifteen instructions in turn. The first asked the agent to formalize every result proved in
         the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
         Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
         and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
@@ -117,7 +117,10 @@ automation:
         longer used, and the eleventh to bring the development back to the author's standards. The
         twelfth asked it to repair the comparator job in continuous integration, looking first for
         uses of grind on very large numbers, and then to check the repository against the
-        mechanical requirements of Palomar.
+        mechanical requirements of Palomar. The thirteenth asked it to record among the divergences
+        that the proof of Theorem 1.2 follows the argument of GPT as prompted by Song, the
+        fourteenth to make the error term of Theorem 1.1 explicit, and the fifteenth to record the
+        author's review of the statements in Challenge.lean and Solution.lean.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
@@ -135,14 +138,16 @@ automation:
     made their auxiliary results private and trimmed their imports. When the continuous
     integration jobs ran out of disk space, it found no grind certificate with a large constant in
     the proofs behind the two theorems, replayed those proofs with the independent kernels of the
-    toolchain, and made the jobs free disk space before building. Every proof is checked by
-    Lean.
+    toolchain, and made the jobs free disk space before building. It then replaced the sequence
+    tending to zero in Theorem 1.1 by ε(k) = 2^1800 k^(-1/64), with an explicit choice of the
+    container parameter and an explicit threshold for large k, and renamed the theorem to match.
+    Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
     Theorem 1.1. The paper states it with a factor 2^o(k) and an absolute constant α > 0. The
-    formalization states: there is a sequence ε(k) tending to zero, independent of n and m, such
-    that the count is between 2^(-ε(k) k) and 2^(ε(k) k) times the sum, for α = 1/2000. It is
+    formalization states it with explicit constants: for α = 1/2000 and
+    ε(k) = 2^1800 k^(-1/64), the count is between 2^(-ε(k) k) and 2^(ε(k) k) times the sum. It is
     stated for k ≥ 2. For k = 1 the sum is empty and the count is not zero.
 
     Theorem 1.2. The paper states it with one constant C, for γ > C log(2r)/r and with
@@ -150,19 +155,27 @@ fidelity:
     with |T| ≤ 2 r^3. It is stated for r ≥ 1. The rank of X is written as the
     dimension over ℝ of the direction of the affine span of X.
 
+    Proofs. The proof of Theorem 1.2 does not follow the paper. It follows the argument of
+    OpenAI's GPT-6.2 Astra as prompted by Zeyan Song, in Few translates via period lattices
+    (hexagon:2612.07036v1). The proof of Theorem 1.1 uses the same argument in place of those of
+    the paper for sumsets with few translates.
+
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers:
+    - "Gabriel Dahia"
+  notes: >-
+    Gabriel Dahia, an author of the source paper, reviewed the statements in Challenge.lean and
+    Solution.lean for correctness and fidelity to the paper.
 
 alignment:
   namespace: "CountingDoubling"
   statements:
     - source: "Theorem 1.1"
-      lean: "CountingDoubling.exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le'"
+      lean: "CountingDoubling.sum_le_card_filter_card_add_le_and_le'"
       module: "CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge"
       status: "proved"
-      note: "For k ≥ 2, with α = 1/2000."
+      note: "For k ≥ 2, with α = 1/2000 and ε(k) = 2^1800 k^(-1/64)."
     - source: "Theorem 1.2"
       lean: "CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le'"
       module: "CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge"

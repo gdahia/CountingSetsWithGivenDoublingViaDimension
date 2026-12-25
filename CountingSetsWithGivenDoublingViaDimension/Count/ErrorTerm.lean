@@ -7,32 +7,32 @@ module
 
 public import CountingSetsWithGivenDoublingViaDimension.Containers.FullRank
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The error term of the count
 
-The exponent `α` of Theorem 1.1, the sequence `γ(k)` tending to zero, the inequalities that make `k`
-large enough for the container argument, and the resulting error terms.
+The exponent `α` of Theorem 1.1, the error term `ε(k) = 2 ^ 1800 * k ^ (-(1 / 64))`, the parameter
+`γ(k)` of the container argument, and the inequalities that hold for `k ≥ 2 ^ 1536`.
 
 ## Main definitions
 
 * `alpha`: the exponent `α = 1 / 2000` in the hypothesis `m ≤ k ^ (1 + α)`.
 * `logBoxBound k`: an upper bound for the logarithm of the size of the box.
-* `gammaSeq k`: the parameter `γ` used for `k`, the reciprocal of the largest `j ≥ 9` with
-  `j ^ 4 ≤ k` and `containersConst (1 / j) ≤ k ^ (1 / 16)`.
-* `IsLarge k`: the inequalities required of `k`.
-* `fineError`, `crudeError`, `upperError`, `lowerError`, `mainError`: the exponents `ε(k)` in the
-  factors `2 ^ (ε(k) * k)`.
+* `gammaSeq k`: the parameter `γ = 2 ^ 11 * k ^ (-(1 / 32))` used for `k`.
+* `errorTerm k`: the exponent `ε(k)` of Theorem 1.1, in the factors `2 ^ (ε(k) * k)`.
+* `fineError`, `crudeError`, `lowerError`: the exponents that the proof gives for large `k`, for
+  small `k` and for the lower bound.
 
 ## Main statements
 
-* `tendsto_mainError`: `mainError k` tends to zero.
+* `fineError_le_errorTerm`, `crudeError_le_errorTerm`, `lowerError_le_errorTerm`: each of these
+  exponents is at most `errorTerm k` where it is used.
 -/
 
 public section
 
-open Filter Real Topology
+open Real
 
 namespace CountingDoubling
 
@@ -43,25 +43,9 @@ namespace CountingDoubling
 @[expose] noncomputable def logBoxBound (k : ℕ) : ℝ :=
   2 * (k : ℝ) ^ alpha * (2 + 10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20 + log k)
 
-open scoped Classical in
-/-- The largest `j ≥ 9` with `j ^ 4 ≤ k` and `containersConst (1 / j) ≤ k ^ (1 / 16)`, or `9` if
-there is none. -/
-private noncomputable def gammaIndex (k : ℕ) : ℕ :=
-  max 9 (Nat.findGreatest
-    (fun j ↦ 9 ≤ j ∧ (j : ℝ) ^ 4 ≤ k ∧ containersConst (1 / j) ≤ (k : ℝ) ^ (1 / 16 : ℝ)) k)
-
 /-- The parameter `γ` used for sets of size `k`. -/
-noncomputable def gammaSeq (k : ℕ) : ℝ :=
-  1 / gammaIndex k
-
-/-- The inequalities that make `k` large enough for the container argument. -/
-@[expose] def IsLarge (k : ℕ) : Prop :=
-  logBoxBound k ≤ √k ∧
-  80 * (2 * (k : ℝ) ^ alpha + 1) ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ) ≤ k ∧
-  (2 * (k : ℝ) ^ alpha) ^ containersExp * √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3) ≤
-    (k : ℝ) ^ (13 / 16 : ℝ) ∧
-  containersConst (gammaSeq k) ≤ (k : ℝ) ^ (1 / 16 : ℝ) ∧
-  (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ gammaSeq k
+@[expose] noncomputable def gammaSeq (k : ℕ) : ℝ :=
+  2 ^ 11 * (k : ℝ) ^ (-(1 / 32) : ℝ)
 
 /-- The error exponent for large `k`. -/
 @[expose] noncomputable def fineError (k : ℕ) : ℝ :=
@@ -71,41 +55,38 @@ noncomputable def gammaSeq (k : ℕ) : ℝ :=
 @[expose] noncomputable def crudeError (k : ℕ) : ℝ :=
   k * logb 2 (2 * (exp (10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20) * k) + 1)
 
-open scoped Classical in
-/-- The error exponent of the upper bound. -/
-@[expose] noncomputable def upperError (k : ℕ) : ℝ :=
-  if IsLarge k then fineError k else crudeError k
-
 /-- The error exponent of the lower bound. -/
 @[expose] noncomputable def lowerError (k : ℕ) : ℝ :=
   logb 2 (64 * (k : ℝ) ^ (3 * (1 + alpha)) * (4 * (k : ℝ) ^ alpha) ^ (2 * (k : ℝ) ^ alpha)) / k
 
 /-- The error exponent of Theorem 1.1. -/
-@[expose] noncomputable def mainError (k : ℕ) : ℝ :=
-  max (upperError k) (lowerError k)
+@[expose] noncomputable def errorTerm (k : ℕ) : ℝ :=
+  2 ^ 1800 * (k : ℝ) ^ (-(1 / 64) : ℝ)
 
 lemma alpha_pos : 0 < alpha := by
   norm_num [alpha]
 
-private lemma nine_le_gammaIndex (k : ℕ) : (9 : ℝ) ≤ gammaIndex k := by
-  have h : 9 ≤ gammaIndex k := le_max_left 9 _
-  exact mod_cast h
-
-lemma gammaSeq_pos (k : ℕ) : 0 < gammaSeq k :=
-  one_div_pos.2 (by linarith [nine_le_gammaIndex k])
-
-lemma gammaSeq_le (k : ℕ) : gammaSeq k ≤ 1 / 9 :=
-  one_div_le_one_div_of_le (by norm_num) (nine_le_gammaIndex k)
+lemma gammaSeq_pos {k : ℕ} (hk : 1 ≤ k) : 0 < gammaSeq k := by
+  have hk0 : (0 : ℝ) < k := mod_cast hk
+  rw [gammaSeq]
+  positivity
 
 /-! ### Powers of `k` -/
 
-private lemma eventually_const_mul_rpow_le (C : ℝ) {p q : ℝ} (hpq : p < q) :
-    ∀ᶠ k : ℕ in atTop, C * (k : ℝ) ^ p ≤ (k : ℝ) ^ q := by
-  have h : Tendsto (fun k : ℕ ↦ (k : ℝ) ^ (q - p)) atTop atTop :=
-    (tendsto_rpow_atTop (sub_pos.2 hpq)).comp tendsto_natCast_atTop_atTop
-  filter_upwards [h.eventually_ge_atTop C, eventually_gt_atTop 0] with k hk hk0
-  have hk' : (0 : ℝ) < k := mod_cast hk0
-  grw [hk, ← Real.rpow_add hk', sub_add_cancel]
+/-- A constant `2 ^ e` is absorbed by a gap between exponents once `k ≥ 2 ^ 1536`. -/
+private lemma two_pow_mul_rpow_le {k p q : ℝ} {e : ℕ} (hk : 2 ^ 1536 ≤ k)
+    (he : e ≤ 1536 * (q - p)) : 2 ^ e * k ^ p ≤ k ^ q := by
+  have hk0 : 0 < k := (by positivity : (0 : ℝ) < 2 ^ 1536).trans_le hk
+  have hpq : 0 ≤ q - p := by linarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)]
+  have h : (2 : ℝ) ^ e ≤ k ^ (q - p) := by
+    grw [← hk]
+    rw [← rpow_natCast, ← rpow_natCast, ← rpow_mul zero_le_two]
+    exact rpow_le_rpow_of_exponent_le one_le_two he
+  grw [h]
+  rw [← rpow_add hk0, sub_add_cancel]
+
+private lemma one_le_of_two_pow_le {k : ℕ} (hk : 2 ^ 1536 ≤ (k : ℝ)) : 1 ≤ k :=
+  mod_cast (one_le_pow₀ one_le_two : (1 : ℝ) ≤ 2 ^ 1536).trans hk
 
 lemma one_le_rpow_alpha {k : ℕ} (hk : 1 ≤ k) : 1 ≤ (k : ℝ) ^ alpha :=
   Real.one_le_rpow (mod_cast hk) alpha_pos.le
@@ -139,24 +120,34 @@ private lemma logBoxBound_le_pow {k : ℕ} (hk : 1 ≤ k) :
   linarith [mul_le_mul_of_nonneg_left (by linarith : 2 + log k ≤ 2002 * x ^ 20)
     (by linarith : (0 : ℝ) ≤ 2 * x)]
 
-private lemma eventually_logBoxBound_le_sqrt : ∀ᶠ k : ℕ in atTop, logBoxBound k ≤ √k := by
-  filter_upwards [eventually_const_mul_rpow_le boxConst (p := 21 * alpha) (q := 1 / 2)
-    (by norm_num [alpha]), eventually_ge_atTop 1] with k hk hk1
+private lemma boxConst_le : boxConst ≤ 2 ^ 218 := by
+  norm_num [boxConst]
+
+lemma logBoxBound_le_sqrt {k : ℕ} (hk : 2 ^ 1536 ≤ (k : ℝ)) : logBoxBound k ≤ √k := by
+  have hk1 := one_le_of_two_pow_le hk
   have h21 : (k : ℝ) ^ (21 * alpha) = ((k : ℝ) ^ alpha) ^ 21 :=
     mod_cast rpow_natCast_mul_alpha k 21
-  rw [Real.sqrt_eq_rpow]
-  exact (logBoxBound_le_pow hk1).trans (h21 ▸ hk)
+  grw [logBoxBound_le_pow hk1, boxConst_le, ← h21, Real.sqrt_eq_rpow]
+  exact two_pow_mul_rpow_le hk (by norm_num [alpha])
 
-private lemma eventually_quarter_le : ∀ᶠ k : ℕ in atTop,
+lemma eighty_mul_sq_le {k : ℕ} (hk : 2 ^ 1536 ≤ (k : ℝ)) :
     80 * (2 * (k : ℝ) ^ alpha + 1) ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ) ≤ k := by
-  filter_upwards [eventually_const_mul_rpow_le 720 (p := 2 * alpha + 1 / 4) (q := 1)
-    (by norm_num [alpha]), eventually_ge_atTop 1] with k hk hk1
+  have hk1 := one_le_of_two_pow_le hk
   have hx := one_le_rpow_alpha hk1
   have h2 : (k : ℝ) ^ (2 * alpha) = ((k : ℝ) ^ alpha) ^ 2 := mod_cast rpow_natCast_mul_alpha k 2
-  rw [Real.rpow_one, Real.rpow_add (mod_cast hk1), h2] at hk
+  have h : 2 ^ 10 * (k : ℝ) ^ (2 * alpha + 1 / 4) ≤ (k : ℝ) ^ (1 : ℝ) :=
+    two_pow_mul_rpow_le hk (by norm_num [alpha])
+  rw [Real.rpow_one, Real.rpow_add (mod_cast hk1), h2] at h
   set x := (k : ℝ) ^ alpha
-  nlinarith [mul_le_mul_of_nonneg_right (by nlinarith : (2 * x + 1) ^ 2 ≤ (3 * x) ^ 2)
-    (by positivity : (0 : ℝ) ≤ (k : ℝ) ^ (1 / 4 : ℝ))]
+  calc 80 * (2 * x + 1) ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ)
+      ≤ 80 * (3 * x) ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ) := by
+        gcongr
+        linarith
+    _ = 720 * (x ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ)) := by ring
+    _ ≤ 2 ^ 10 * (x ^ 2 * (k : ℝ) ^ (1 / 4 : ℝ)) := by
+      gcongr
+      norm_num
+    _ ≤ k := h
 
 private lemma sqrt_mul_logBoxBound_le {k : ℕ} (hk : 1 ≤ k) :
     √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3) ≤
@@ -177,105 +168,134 @@ private lemma sqrt_mul_logBoxBound_le {k : ℕ} (hk : 1 ≤ k) :
       rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg k)]
       ring
 
-private lemma eventually_containers_le : ∀ᶠ k : ℕ in atTop,
+lemma containers_factor_le {k : ℕ} (hk : 2 ^ 1536 ≤ (k : ℝ)) :
     (2 * (k : ℝ) ^ alpha) ^ containersExp * √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3) ≤
       (k : ℝ) ^ (13 / 16 : ℝ) := by
-  filter_upwards [eventually_const_mul_rpow_le (2 ^ 3 * boxConst ^ 2)
-    (p := 36 * alpha + 1 / 2) (q := 13 / 16) (by norm_num [alpha]),
-    eventually_ge_atTop 1] with k hk hk1
+  have hk1 := one_le_of_two_pow_le hk
   have h36 : (k : ℝ) ^ (36 * alpha) = ((k : ℝ) ^ alpha) ^ 36 :=
     mod_cast rpow_natCast_mul_alpha k 36
-  rw [Real.rpow_add (mod_cast hk1), h36, ← Real.sqrt_eq_rpow] at hk
+  have h : 2 ^ 439 * (k : ℝ) ^ (36 * alpha + 1 / 2) ≤ (k : ℝ) ^ (13 / 16 : ℝ) :=
+    two_pow_mul_rpow_le hk (by norm_num [alpha])
+  rw [Real.rpow_add (mod_cast hk1), h36, ← Real.sqrt_eq_rpow] at h
+  have hC : 2 ^ 3 * boxConst ^ 2 ≤ 2 ^ 439 := by
+    grw [boxConst_le]
+    · rw [← pow_mul, ← pow_add]
+    · exact zero_le_one.trans one_le_boxConst
   calc (2 * (k : ℝ) ^ alpha) ^ containersExp * √((k : ℝ) ^ (3 * alpha) * k * logBoxBound k ^ 3)
       ≤ (2 * (k : ℝ) ^ alpha) ^ 3 * (boxConst ^ 2 * ((k : ℝ) ^ alpha) ^ 33 * √k) := by
         rw [containersExp]
         gcongr
         exact sqrt_mul_logBoxBound_le hk1
     _ = 2 ^ 3 * boxConst ^ 2 * (((k : ℝ) ^ alpha) ^ 36 * √k) := by ring
-    _ ≤ (k : ℝ) ^ (13 / 16 : ℝ) := hk
+    _ ≤ 2 ^ 439 * (((k : ℝ) ^ alpha) ^ 36 * √k) := by gcongr
+    _ ≤ (k : ℝ) ^ (13 / 16 : ℝ) := h
 
-/-! ### The sequence `γ(k)` -/
+/-! ### The parameter `γ(k)` -/
 
-private lemma le_max_findGreatest_and_spec {P : ℕ → Prop} [DecidablePred P] {n j k : ℕ}
-    (hn : n ≤ j) (hjk : j ≤ k) (hP : P j) :
-    j ≤ max n (Nat.findGreatest P k) ∧ P (max n (Nat.findGreatest P k)) := by
-  have h := Nat.le_findGreatest hjk hP
-  rw [max_eq_right (hn.trans h)]
-  exact ⟨h, Nat.findGreatest_spec hjk hP⟩
-
-open scoped Classical in
-private lemma gammaIndex_spec {k j : ℕ} (hj : 9 ≤ j) (h4 : (j : ℝ) ^ 4 ≤ k)
-    (hc : containersConst (1 / j) ≤ (k : ℝ) ^ (1 / 16 : ℝ)) :
-    j ≤ gammaIndex k ∧ (gammaIndex k : ℝ) ^ 4 ≤ k ∧
-      containersConst (1 / gammaIndex k) ≤ (k : ℝ) ^ (1 / 16 : ℝ) := by
-  have hjk : j ≤ k := (Nat.le_self_pow (by norm_num) j).trans (mod_cast h4)
-  obtain ⟨h₁, -, h₂⟩ := le_max_findGreatest_and_spec (P := fun j : ℕ ↦ 9 ≤ j ∧
-    (j : ℝ) ^ 4 ≤ k ∧ containersConst (1 / j) ≤ (k : ℝ) ^ (1 / 16 : ℝ)) hj hjk ⟨hj, h4, hc⟩
-  exact ⟨h₁, h₂⟩
-
-private lemma eventually_gammaIndex_spec {J : ℕ} (hJ : 9 ≤ J) :
-    ∀ᶠ k : ℕ in atTop, J ≤ gammaIndex k ∧ (gammaIndex k : ℝ) ^ 4 ≤ k ∧
-      containersConst (1 / gammaIndex k) ≤ (k : ℝ) ^ (1 / 16 : ℝ) := by
-  have h : Tendsto (fun k : ℕ ↦ (k : ℝ) ^ (1 / 16 : ℝ)) atTop atTop :=
-    (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
-  filter_upwards [h.eventually_ge_atTop (containersConst (1 / J)),
-    eventually_ge_atTop (J ^ 4)] with k hk hk4
-  exact gammaIndex_spec hJ (mod_cast hk4) hk
-
-private lemma rpow_neg_quarter_le {k j : ℕ} (hj : (0 : ℝ) < j) (h4 : (j : ℝ) ^ 4 ≤ k) :
-    (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ 1 / j := by
-  have h : (j : ℝ) ≤ (k : ℝ) ^ (1 / 4 : ℝ) := by
-    grw [← h4]
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hj.le]
+lemma containersConst_gammaSeq_le {k : ℕ} (hk : 1 ≤ k) :
+    containersConst (gammaSeq k) ≤ (k : ℝ) ^ (1 / 16 : ℝ) := by
+  have hk0 : (0 : ℝ) < k := mod_cast hk
+  have hsq : ((k : ℝ) ^ (-(1 / 32) : ℝ)) ^ 2 = ((k : ℝ) ^ (1 / 16 : ℝ))⁻¹ := by
+    rw [← rpow_natCast, ← rpow_mul hk0.le, ← rpow_neg hk0.le]
     norm_num
-  rw [Real.rpow_neg (Nat.cast_nonneg k), one_div (j : ℝ)]
-  exact inv_anti₀ hj h
+  have h : containersConst (gammaSeq k) = (k : ℝ) ^ (1 / 16 : ℝ) / 2 := by
+    rw [containersConst_eq, gammaSeq, mul_pow, hsq]
+    field_simp
+  rw [h]
+  exact half_le_self (by positivity)
 
-/-- All large `k` satisfy `IsLarge k`. -/
-private lemma eventually_isLarge : ∀ᶠ k in atTop, IsLarge k := by
-  filter_upwards [eventually_logBoxBound_le_sqrt, eventually_quarter_le,
-    eventually_containers_le, eventually_gammaIndex_spec le_rfl] with k h1 h2 h3 h4
-  obtain ⟨-, h4, h5⟩ := h4
-  exact ⟨h1, h2, h3, h5, rpow_neg_quarter_le (by linarith [nine_le_gammaIndex k]) h4⟩
+lemma rpow_neg_quarter_le_gammaSeq {k : ℕ} (hk : 1 ≤ k) :
+    (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ gammaSeq k := by
+  rw [gammaSeq]
+  exact (rpow_le_rpow_of_exponent_le (mod_cast hk) (by norm_num)).trans
+    (le_mul_of_one_le_left (by positivity) (one_le_pow₀ one_le_two))
 
-private lemma tendsto_gammaSeq : Tendsto gammaSeq atTop (𝓝 0) := by
-  have h : Tendsto gammaIndex atTop atTop := by
-    refine tendsto_atTop.2 ?_
-    intro J
-    filter_upwards [eventually_gammaIndex_spec (le_max_right J 9)] with k hk
-    obtain ⟨hk, -⟩ := hk
-    exact (le_max_left J 9).trans hk
-  exact tendsto_one_div_atTop_nhds_zero_nat.comp h
+lemma gammaSeq_le {k : ℕ} (hk : 2 ^ 1536 ≤ (k : ℝ)) : gammaSeq k ≤ 1 / 9 := by
+  have h : 2 ^ 15 * (k : ℝ) ^ (-(1 / 32) : ℝ) ≤ (k : ℝ) ^ (0 : ℝ) :=
+    two_pow_mul_rpow_le hk (by norm_num)
+  rw [rpow_zero] at h
+  rw [gammaSeq]
+  linarith [(by positivity : (0 : ℝ) ≤ (k : ℝ) ^ (-(1 / 32) : ℝ))]
 
 /-! ### The error terms -/
 
-private lemma tendsto_fineError : Tendsto fineError atTop (𝓝 0) := by
-  have h1 : Tendsto (fun k : ℕ ↦ (k : ℝ) ^ (-(1 / 8) : ℝ) / log 2) atTop (𝓝 0) := by
-    simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 8)).comp
-      tendsto_natCast_atTop_atTop).div_const (log 2)
-  have h2 : Tendsto (fun k ↦ gammaSeq k * log (gammaSeq k)) atTop (𝓝 0) := by
-    simpa [Function.comp_def] using (Real.continuous_mul_log.tendsto 0).comp tendsto_gammaSeq
-  have h3 := h1.add (h2.const_mul (-30))
-  rw [mul_zero, add_zero] at h3
-  refine h3.congr ?_
-  intro k
-  rw [fineError, one_div (gammaSeq k), Real.log_inv]
-  ring
+private lemma log_inv_gammaSeq_le {k : ℕ} (hk : 1 ≤ k) :
+    log (1 / gammaSeq k) ≤ 2 * (k : ℝ) ^ (1 / 64 : ℝ) := by
+  have hk0 : (0 : ℝ) < k := mod_cast hk
+  have h : 1 / gammaSeq k ≤ (k : ℝ) ^ (1 / 32 : ℝ) := by
+    rw [gammaSeq, rpow_neg hk0.le, one_div, mul_inv, inv_inv]
+    exact mul_le_of_le_one_left (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two))
+  grw [log_le_log (one_div_pos.2 (gammaSeq_pos hk)) h, log_rpow hk0,
+    log_le_rpow_div hk0.le (by norm_num : (0 : ℝ) < 1 / 64)]
+  linarith
 
-private lemma tendsto_upperError : Tendsto upperError atTop (𝓝 0) := by
-  refine tendsto_fineError.congr' ?_
-  filter_upwards [eventually_isLarge] with k hk
-  rw [upperError, ite_eq_left hk]
+lemma fineError_le_errorTerm {k : ℕ} (hk : 2 ^ 1536 ≤ (k : ℝ)) : fineError k ≤ errorTerm k := by
+  have hk1 := one_le_of_two_pow_le hk
+  have hk0 : (0 : ℝ) < k := mod_cast hk1
+  have hγ0 := gammaSeq_pos hk1
+  have hlog : 0 ≤ log (1 / gammaSeq k) :=
+    log_nonneg ((one_le_div hγ0).2 ((gammaSeq_le hk).trans (by norm_num)))
+  have h1 : (k : ℝ) ^ (-(1 / 8) : ℝ) / log 2 ≤ 2 * (k : ℝ) ^ (-(1 / 64) : ℝ) := by
+    rw [div_le_iff₀ (log_pos one_lt_two)]
+    grw [rpow_le_rpow_of_exponent_le (mod_cast hk1 : (1 : ℝ) ≤ k)
+      (by norm_num : (-(1 / 8) : ℝ) ≤ -(1 / 64))]
+    nlinarith [log_two_gt_d9, (by positivity : (0 : ℝ) ≤ (k : ℝ) ^ (-(1 / 64) : ℝ))]
+  have h2 : 30 * gammaSeq k * log (1 / gammaSeq k) ≤
+      60 * 2 ^ 11 * (k : ℝ) ^ (-(1 / 64) : ℝ) := by
+    grw [log_inv_gammaSeq_le hk1, gammaSeq,
+      (by norm_num : (-(1 / 64) : ℝ) = -(1 / 32) + 1 / 64), rpow_add hk0]
+    exact le_of_eq (by ring)
+  rw [fineError, errorTerm]
+  grw [h1, h2, ← add_mul]
+  gcongr
+  exact (by norm_num : (2 + 60 * 2 ^ 11 : ℝ) ≤ 2 ^ 17).trans
+    (pow_le_pow_right₀ one_le_two (by norm_num))
 
-private lemma lowerError_nonneg {k : ℕ} (hk : 1 ≤ k) : 0 ≤ lowerError k := by
-  have hx := one_le_rpow_alpha hk
-  have h1 : 1 ≤ (k : ℝ) ^ (3 * (1 + alpha)) :=
-    Real.one_le_rpow (mod_cast hk) (by linarith [alpha_pos])
-  have h2 : 1 ≤ (4 * (k : ℝ) ^ alpha) ^ (2 * (k : ℝ) ^ alpha) :=
-    Real.one_le_rpow (by linarith) (by linarith)
-  refine div_nonneg (Real.logb_nonneg one_lt_two ?_) (Nat.cast_nonneg k)
-  exact one_le_mul_of_one_le_of_one_le
-    (one_le_mul_of_one_le_of_one_le (by norm_num) h1) h2
+private lemma logb_crude_le {k : ℕ} (hk : 1 ≤ k) (hk' : (k : ℝ) ≤ 2 ^ 1536) :
+    logb 2 (2 * (exp (10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20) * k) + 1) ≤ 2 ^ 234 := by
+  have hk1 : (1 : ℝ) ≤ k := mod_cast hk
+  have hk0 : (0 : ℝ) < k := by linarith
+  have h20 : ((k : ℝ) ^ alpha) ^ 20 ≤ 2 ^ 16 := by
+    grw [← rpow_natCast_mul_alpha, hk']
+    · rw [← rpow_natCast, ← rpow_natCast, ← rpow_mul zero_le_two]
+      exact rpow_le_rpow_of_exponent_le one_le_two (by norm_num [alpha])
+    · exact mul_nonneg (Nat.cast_nonneg _) alpha_pos.le
+  have hB : 10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20 ≤ 2 ^ 232 := by
+    rw [mul_pow]
+    grw [h20, (by norm_num : (10 ^ 59 : ℝ) ≤ 2 ^ 196)]
+    rw [← pow_add, ← pow_add]
+  set B := 10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20 with hBdef
+  have hE : 1 ≤ exp B * k :=
+    one_le_mul_of_one_le_of_one_le (one_le_exp (by positivity)) hk1
+  have hlogk : log k ≤ 1536 := by
+    grw [hk']
+    rw [log_pow]
+    push_cast
+    linarith [log_two_lt_d9]
+  have harg : log (2 * (exp B * k) + 1) ≤ 2 + B + log k := by
+    grw [log_le_log (by positivity) (by linarith : 2 * (exp B * k) + 1 ≤ 3 * (exp B * k))]
+    rw [log_mul (by norm_num) (by positivity), log_mul (exp_pos _).ne' hk0.ne', log_exp]
+    linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)]
+  rw [← log_div_log, div_le_iff₀ (log_pos one_lt_two)]
+  have h232 : (2 : ℝ) ^ 234 = 4 * 2 ^ 232 := by
+    rw [pow_add _ 232 2]
+    ring
+  have hbig : (1538 : ℝ) ≤ 2 ^ 232 :=
+    (by norm_num : (1538 : ℝ) ≤ 2 ^ 11).trans (pow_le_pow_right₀ one_le_two (by norm_num))
+  nlinarith [log_two_gt_d9]
+
+lemma crudeError_le_errorTerm {k : ℕ} (hk : 1 ≤ k) (hk' : (k : ℝ) ≤ 2 ^ 1536) :
+    crudeError k ≤ errorTerm k := by
+  have hk0 : (0 : ℝ) < k := mod_cast hk
+  have h64 : (k : ℝ) ^ (1 / 64 : ℝ) ≤ 2 ^ 24 := by
+    grw [hk']
+    rw [← rpow_natCast, ← rpow_natCast, ← rpow_mul zero_le_two]
+    exact rpow_le_rpow_of_exponent_le one_le_two (by norm_num)
+  rw [crudeError, errorTerm, rpow_neg hk0.le, ← div_eq_mul_inv,
+    le_div_iff₀ (by positivity)]
+  grw [logb_crude_le hk hk', h64, hk']
+  rw [← pow_add, ← pow_add]
+  exact pow_le_pow_right₀ one_le_two (by norm_num)
 
 private lemma three_mul_log_le (k : ℕ) : 3 * (1 + alpha) * log k ≤ 6003 * (k : ℝ) ^ alpha := by
   have h := log_natCast_le k
@@ -306,17 +326,15 @@ private lemma lowerError_le {k : ℕ} (hk : 1 ≤ k) :
   gcongr
   exact log_lowerError_arg_le hk
 
-private lemma tendsto_lowerError : Tendsto lowerError atTop (𝓝 0) := by
-  have h : Tendsto (fun k : ℕ ↦ 6074 / log 2 * (k : ℝ) ^ (-(1 - 2 * alpha))) atTop (𝓝 0) := by
-    simpa using ((tendsto_rpow_neg_atTop (by norm_num [alpha] : 0 < 1 - 2 * alpha)).comp
-      tendsto_natCast_atTop_atTop).const_mul (6074 / log 2)
-  refine squeeze_zero' ?_ ?_ h
-  · filter_upwards [eventually_ge_atTop 1] with k hk using lowerError_nonneg hk
-  · filter_upwards [eventually_ge_atTop 1] with k hk using lowerError_le hk
+private lemma six_thousand_div_log_two_le : 6074 / log 2 ≤ 2 ^ 14 := by
+  rw [div_le_iff₀ (log_pos one_lt_two)]
+  linarith [log_two_gt_d9]
 
-/-- The error exponent of Theorem 1.1 tends to zero. -/
-lemma tendsto_mainError : Tendsto mainError atTop (𝓝 0) := by
-  have h := tendsto_upperError.max tendsto_lowerError
-  rwa [max_self] at h
+lemma lowerError_le_errorTerm {k : ℕ} (hk : 1 ≤ k) : lowerError k ≤ errorTerm k := by
+  have hk1 : (1 : ℝ) ≤ k := mod_cast hk
+  grw [lowerError_le hk, errorTerm, six_thousand_div_log_two_le,
+    pow_le_pow_right₀ one_le_two (by norm_num : 14 ≤ 1800),
+    rpow_le_rpow_of_exponent_le hk1
+      (by norm_num [alpha] : -(1 - 2 * alpha) ≤ -(1 / 64))]
 
 end CountingDoubling

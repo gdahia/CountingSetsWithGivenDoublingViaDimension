@@ -10,7 +10,7 @@ element of $A$ and an element of $B$.
 ## Results
 
 **Theorem 1.1**
-(`CountingDoubling.exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le`). Let $k \ge 2$,
+(`CountingDoubling.sum_le_card_filter_card_add_le_and_le`). Let $k \ge 2$,
 $m \le n / 4$ and $m \le k^{1 + 1/2000}$, and let $\Lambda$ be the family of sets
 $A \subseteq \lbrace 1, \dots, n \rbrace$ with $\left\lvert A \right\rvert = k$ and
 $\left\lvert A + A \right\rvert \le m$. Then
@@ -19,7 +19,7 @@ $$2^{-\varepsilon(k) k} \sum_d n^{d + 1} \binom{\lambda(d)}{k - d + 1} \le
 \left\lvert \Lambda \right\rvert \le
 2^{\varepsilon(k) k} \sum_d n^{d + 1} \binom{\lambda(d)}{k - d + 1},$$
 
-where $\varepsilon(k)$ depends only on $k$ and tends to zero, the sums are over the integers
+where $\varepsilon(k) = 2^{1800} k^{-1/64}$, the sums are over the integers
 $1 \le d \le k - 1$ with $(d + 1) k - \binom{d + 1}{2} \le m$, and
 
 $$\lambda(d) = \left\lfloor \frac{m - (d - 1) k + \binom{d + 1}{2}}{2} \right\rfloor - d + 1.$$

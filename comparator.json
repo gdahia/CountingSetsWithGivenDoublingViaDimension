@@ -2,7 +2,7 @@
   "challenge_module": "CountingSetsWithGivenDoublingViaDimensionPalomar.Challenge",
   "solution_module": "CountingSetsWithGivenDoublingViaDimensionPalomar.Solution",
   "theorem_names": [
-    "CountingDoubling.exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le'",
+    "CountingDoubling.sum_le_card_filter_card_add_le_and_le'",
     "CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le'"
   ],
   "definition_names": [],
