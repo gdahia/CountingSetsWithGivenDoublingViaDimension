@@ -98,7 +98,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Eleven instructions in turn. The first asked the agent to formalize every result proved in
+        Twelve instructions in turn. The first asked the agent to formalize every result proved in
         the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
         Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
         and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
@@ -114,7 +114,10 @@ automation:
         author chose Theorems 1.1 and 1.2 as the results to present, and asked for statements
         without definitions of their own. The ninth asked it to replace the argument for Freiman's
         lemma via few translates by that of Song, the tenth to remove the results that were no
-        longer used, and the eleventh to bring the development back to the author's standards.
+        longer used, and the eleventh to bring the development back to the author's standards. The
+        twelfth asked it to repair the comparator job in continuous integration, looking first for
+        uses of grind on very large numbers, and then to check the repository against the
+        mechanical requirements of Palomar.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
@@ -129,7 +132,10 @@ automation:
     the theorem of Song, removed the modules and dependencies of the earlier argument and improved
     the constants of Theorem 1.2. It then deleted the results that nothing used any more, and
     finally split the long proofs of the modules written for Song's theorem into named lemmas,
-    made their auxiliary results private and trimmed their imports. Every proof is checked by
+    made their auxiliary results private and trimmed their imports. When the continuous
+    integration jobs ran out of disk space, it found no grind certificate with a large constant in
+    the proofs behind the two theorems, replayed those proofs with the independent kernels of the
+    toolchain, and made the jobs free disk space before building. Every proof is checked by
     Lean.
 
 fidelity:
