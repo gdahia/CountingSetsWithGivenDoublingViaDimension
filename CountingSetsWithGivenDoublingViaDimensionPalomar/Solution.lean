@@ -19,23 +19,22 @@ Proofs of the statements of `Challenge.lean` from the library.
 
 public section
 
-open Filter Finset Real Topology
+open Finset Real
 open scoped Pointwise
 
 namespace CountingDoubling
 
-theorem exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le' :
-    ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ n k m : ℕ, 2 ≤ k → 4 * m ≤ n → m ≤ (k : ℝ) ^ (1 + 1 / 2000 : ℝ) →
-        (2 : ℝ) ^ (-(ε k * k)) *
-            ∑ d ∈ Icc 1 (k - 1) with (d + 1) * k ≤ m + (d + 1).choose 2, n ^ (d + 1) *
-              ((m + (d + 1).choose 2 - (d - 1) * k) / 2 + 1 - d).choose (k - d + 1) ≤
-          #{A ∈ (Icc 1 n).powersetCard k | #(A + A) ≤ m} ∧
-        #{A ∈ (Icc 1 n).powersetCard k | #(A + A) ≤ m} ≤
-          (2 : ℝ) ^ (ε k * k) *
-            ∑ d ∈ Icc 1 (k - 1) with (d + 1) * k ≤ m + (d + 1).choose 2, n ^ (d + 1) *
-              ((m + (d + 1).choose 2 - (d - 1) * k) / 2 + 1 - d).choose (k - d + 1) :=
-  exists_tendsto_zero_sum_le_card_filter_card_add_le_and_le
+theorem sum_le_card_filter_card_add_le_and_le' {n k m : ℕ} (hk : 2 ≤ k) (hmn : 4 * m ≤ n)
+    (hm : m ≤ (k : ℝ) ^ (1 + 1 / 2000 : ℝ)) :
+    (2 : ℝ) ^ (-(2 ^ 1800 * (k : ℝ) ^ (-(1 / 64) : ℝ) * k)) *
+        ∑ d ∈ Icc 1 (k - 1) with (d + 1) * k ≤ m + (d + 1).choose 2, n ^ (d + 1) *
+          ((m + (d + 1).choose 2 - (d - 1) * k) / 2 + 1 - d).choose (k - d + 1) ≤
+      #{A ∈ (Icc 1 n).powersetCard k | #(A + A) ≤ m} ∧
+    #{A ∈ (Icc 1 n).powersetCard k | #(A + A) ≤ m} ≤
+      (2 : ℝ) ^ (2 ^ 1800 * (k : ℝ) ^ (-(1 / 64) : ℝ) * k) *
+        ∑ d ∈ Icc 1 (k - 1) with (d + 1) * k ≤ m + (d + 1).choose 2, n ^ (d + 1) *
+          ((m + (d + 1).choose 2 - (d - 1) * k) / 2 + 1 - d).choose (k - d + 1) :=
+  sum_le_card_filter_card_add_le_and_le hk hmn hm
 
 theorem exists_subset_mul_card_le_card_add_and_card_le' {d r : ℕ} (hr : 1 ≤ r) {γ : ℝ}
     (hγ : log (2 * r) / r < γ) {X : Finset (Fin d → ℤ)}

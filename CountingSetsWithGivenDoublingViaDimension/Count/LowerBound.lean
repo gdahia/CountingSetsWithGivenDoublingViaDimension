@@ -100,10 +100,13 @@ private lemma pow_mul_choose_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alph
     mul_le_mul_of_nonneg_right (loss_le_lossBound hk hm hd) (by positivity :
       (0 : ℝ) ≤ (n : ℝ) ^ (d + 1) * (progLength k m d - 2).choose (k - d - 1))]
 
-/-- The lower bound of **Theorem 1.1**, with the error `lowerError k`. -/
+/-- The lower bound of **Theorem 1.1**. -/
 lemma mainSum_le_card_sumsetFamily (hk : 1 ≤ k) (hmn : 4 * m ≤ n)
     (hm : m ≤ (k : ℝ) ^ (1 + alpha)) :
-    (2 : ℝ) ^ (-(lowerError k * k)) * mainSum n k m ≤ #(sumsetFamily n k m) := by
+    (2 : ℝ) ^ (-(errorTerm k * k)) * mainSum n k m ≤ #(sumsetFamily n k m) := by
+  grw [← lowerError_le_errorTerm hk]
+  swap
+  · exact one_le_two
   rw [rpow_neg (by norm_num), two_rpow_lowerError hk, inv_mul_le_iff₀ (lossBound_pos hk)]
   rcases (dims k m).eq_empty_or_nonempty with hempty | ⟨d₀, hd₀⟩
   · simpa [mainSum, hempty] using mul_nonneg (lossBound_pos hk).le (Nat.cast_nonneg _)

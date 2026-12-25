@@ -43,6 +43,10 @@ namespace CountingDoubling
 noncomputable def containersConst (γ : ℝ) : ℝ :=
   2 ^ 17 / (supsatConst γ * γ)
 
+lemma containersConst_eq (γ : ℝ) : containersConst γ = 2 ^ 21 / γ ^ 2 := by
+  rw [containersConst, supsatConst_eq]
+  ring
+
 /-- The square of the parameter `ε` with which the containers for sumsets are applied. -/
 private noncomputable def epsSq (γ σ : ℝ) (d : ℕ) : ℝ :=
   supsatConst γ * γ / (2 * σ * d ^ containersExp)

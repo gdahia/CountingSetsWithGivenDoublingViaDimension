@@ -17,8 +17,8 @@ import Mathlib.Data.Nat.Choose.Bounds
 
 The upper bound of Theorem 1.1 of the paper, through Lemma 2.3, which bounds the size of
 `boxFamily (boxSize k m) d k m` for `m ≤ k ^ (1 + alpha)` and an allowed dimension `d`. For large
-`k` the bound comes from the containers of Theorem 3.1 and the binomial estimates of Appendix A. For
-the remaining `k` every `k`-subset of the box is counted.
+`k`, namely `k ≥ 2 ^ 1536`, the bound comes from the containers of Theorem 3.1 and the binomial
+estimates of Appendix A. For the remaining `k` every `k`-subset of the box is counted.
 
 ## Main statements
 
@@ -270,17 +270,22 @@ private lemma card_boxFamily_le_sum {𝒳 : Finset (Finset (Fin d → ℤ))}
   simp
 
 private lemma card_boxFamily_le_fine (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha))
-    (hd : d ∈ dims k m) (hL : IsLarge k) :
+    (hd : d ∈ dims k m) (hL : 2 ^ 1536 ≤ (k : ℝ)) :
     #(boxFamily (boxSize k m) d k m) ≤
       (2 : ℝ) ^ (fineError k * k) * (progLength k m d).choose (k - d + 1) := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := hL
-  have hγ0 := gammaSeq_pos k
+  have h1 := logBoxBound_le_sqrt hL
+  have h2 := eighty_mul_sq_le hL
+  have h3 := containers_factor_le hL
+  have h4 := containersConst_gammaSeq_le hk
+  have h5 := rpow_neg_quarter_le_gammaSeq hk
+  have hγ9 := gammaSeq_le hL
+  have hγ0 := gammaSeq_pos hk
   have hsize := eighty_mul_div_le hk hm hd h2 h5
   have htm : log #(box (boxSize k m) d) ≤ √m :=
     (log_card_box_le hk hm hd).trans
       (h1.trans (sqrt_le_sqrt (by exact_mod_cast le_of_mem_dims hd)))
   obtain ⟨hd1, -⟩ := mem_dims.1 hd
-  obtain ⟨𝒳, hcard, -, hcover, hbound⟩ := exists_containers hγ0 (by linarith [gammaSeq_le k])
+  obtain ⟨𝒳, hcard, -, hcover, hbound⟩ := exists_containers hγ0 (by linarith)
     (sq_le_log_card_box (m := m) hk hd1) htm hsize
   grw [containers_exponent_le hk hm hd h3 h4] at hcard
   have hsum : ∑ X ∈ 𝒳, ((#X).choose k : ℝ) ≤ #𝒳 *
@@ -290,30 +295,29 @@ private lemma card_boxFamily_le_fine (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 +
     apply sum_le_card_nsmul
     intro X hX
     obtain ⟨r, hr, hXr⟩ := hbound X hX
-    exact choose_card_le hk hm hd hγ0 (gammaSeq_le k) hsize h5 hr hXr
+    exact choose_card_le hk hm hd hγ0 hγ9 hsize h5 hr hXr
   grw [card_boxFamily_le_sum hcover, Nat.cast_sum, hsum, hcard]
   rw [two_rpow_fineError hk]
   exact (mul_assoc _ _ _).ge
 
 /-! ### The upper bound -/
 
-/-- **Lemma 2.3**, with the error `upperError k`. -/
+/-- **Lemma 2.3**, with the error `errorTerm k`. -/
 lemma card_boxFamily_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) (hd : d ∈ dims k m) :
     #(boxFamily (boxSize k m) d k m) ≤
-      (2 : ℝ) ^ (upperError k * k) * (progLength k m d).choose (k - d + 1) := by
-  classical
-  by_cases hL : IsLarge k
-  · rw [upperError, ite_eq_left hL]
-    exact card_boxFamily_le_fine hk hm hd hL
+      (2 : ℝ) ^ (errorTerm k * k) * (progLength k m d).choose (k - d + 1) := by
+  rcases le_total (2 ^ 1536) (k : ℝ) with hL | hL
+  · grw [card_boxFamily_le_fine hk hm hd hL, fineError_le_errorTerm hL]
+    exact one_le_two
   · obtain ⟨hd1, hdk, hcond⟩ := mem_dims.1 hd
     have hpos : (1 : ℝ) ≤ (progLength k m d).choose (k - d + 1) := by
       exact_mod_cast Nat.choose_pos (le_progLength hd1 hdk hcond)
-    grw [upperError, ite_eq_right hL, ← hpos, mul_one]
-    exact card_boxFamily_le_crude hk hm hd
+    grw [← hpos, mul_one, card_boxFamily_le_crude hk hm hd, crudeError_le_errorTerm hk hL]
+    exact one_le_two
 
-/-- The upper bound of **Theorem 1.1**, with the error `upperError k`. -/
+/-- The upper bound of **Theorem 1.1**. -/
 lemma card_sumsetFamily_le (hk : 2 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) :
-    #(sumsetFamily n k m) ≤ (2 : ℝ) ^ (upperError k * k) * mainSum n k m := by
+    #(sumsetFamily n k m) ≤ (2 : ℝ) ^ (errorTerm k * k) * mainSum n k m := by
   grw [card_sumsetFamily_le_sum hk]
   rw [mainSum]
   push_cast

@@ -127,6 +127,9 @@ private lemma two_mul_threshold (γ : ℝ) {r : ℕ} (hr : 1 ≤ r) (n : ℝ) :
   field_simp
   ring
 
+lemma supsatConst_eq (γ : ℝ) : supsatConst γ = γ / 16 := by
+  rw [supsatConst]
+
 lemma supsatConst_pos {γ : ℝ} (hγ : 0 < γ) : 0 < supsatConst γ :=
   div_pos hγ (by norm_num)
 
