@@ -28,11 +28,12 @@ name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"
 rev = "3d425859e73fcfbef85b9638c2a91708ef4a22d4"
 
-# Last, so that its pins of the shared dependencies take precedence on `lake update`.
+# Last, so that its pins of the shared dependencies take precedence on `lake update`. The version
+# is the one that the pinned Tau Ceti tag depends on, since Palomar requires the two to agree.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.1"
+rev = "v4.37.0"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

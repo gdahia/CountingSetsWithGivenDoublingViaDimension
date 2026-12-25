@@ -98,7 +98,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Fifteen instructions in turn. The first asked the agent to formalize every result proved in
+        Sixteen instructions in turn. The first asked the agent to formalize every result proved in
         the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
         Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
         and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
@@ -120,7 +120,8 @@ automation:
         mechanical requirements of Palomar. The thirteenth asked it to record among the divergences
         that the proof of Theorem 1.2 follows the argument of GPT as prompted by Song, the
         fourteenth to make the error term of Theorem 1.1 explicit, and the fifteenth to record the
-        author's review of the statements in Challenge.lean and Solution.lean.
+        author's review of the statements in Challenge.lean and Solution.lean. The sixteenth asked it
+        to fix the error that Palomar reported on the submission.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
@@ -141,7 +142,9 @@ automation:
     toolchain, and made the jobs free disk space before building. It then replaced the sequence
     tending to zero in Theorem 1.1 by ε(k) = 2^1800 k^(-1/64), with an explicit choice of the
     container parameter and an explicit threshold for large k, and renamed the theorem to match.
-    Every proof is checked by Lean.
+    When Palomar refused the submission because its Mathlib differed from the one that Tau Ceti
+    depends on, it moved the project back to Lean and Mathlib v4.37.0. Every proof is checked by
+    Lean.
 
 fidelity:
   divergences: >-
