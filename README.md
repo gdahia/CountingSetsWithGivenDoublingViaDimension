@@ -10,32 +10,30 @@ element of $A$ and an element of $B$.
 ## Results
 
 **Theorem 1.1**
-(`CountingDoubling.sum_le_card_filter_card_add_le_and_le`). Let $k \ge 2$,
-$m \le n / 4$ and $m \le k^{1 + 1/2000}$, and let $\Lambda$ be the family of sets
-$A \subseteq \lbrace 1, \dots, n \rbrace$ with $\left\lvert A \right\rvert = k$ and
+(`CountingDoubling.sum_le_card_filter_card_add_le_and_le`). Let $k$ be at least a tower of twos of
+height $2^{40000}$, let $m \le n / 4$ and $m \le k^{1 + 1/2000}$, and let $\Lambda$ be the family of
+sets $A \subseteq \lbrace 1, \dots, n \rbrace$ with $\left\lvert A \right\rvert = k$ and
 $\left\lvert A + A \right\rvert \le m$. Then
 
 $$2^{-\varepsilon(k) k} \sum_d n^{d + 1} \binom{\lambda(d)}{k - d + 1} \le
 \left\lvert \Lambda \right\rvert \le
 2^{\varepsilon(k) k} \sum_d n^{d + 1} \binom{\lambda(d)}{k - d + 1},$$
 
-where $\varepsilon(k) = 2^{1800} k^{-1/64}$, the sums are over the integers
+where $\varepsilon(k) = (\log^\ast k)^{-1/4000}$, the iterated logarithm $\log^\ast k$ is the largest
+$h$ such that a tower of twos of height $h$ is at most $k$, the sums are over the integers
 $1 \le d \le k - 1$ with $(d + 1) k - \binom{d + 1}{2} \le m$, and
 
 $$\lambda(d) = \left\lfloor \frac{m - (d - 1) k + \binom{d + 1}{2}}{2} \right\rfloor - d + 1.$$
 
 **Theorem 1.2** (`CountingDoubling.exists_subset_mul_card_le_card_add_and_card_le`). Let $r \ge 1$
 and let $X$ be a finite subset of $\mathbb{Z}^d$ whose affine span over $\mathbb{R}$ has dimension
-at least $r$. If $\gamma > \log(2 r) / r$ and
+at least $r$. If $\gamma > 4000 \log(2 r) / r$ and
 $\left\lvert X \right\rvert \ge r / (2 \gamma)$, then there is $T \subseteq X$ with
 
 $$\left\lvert X + T \right\rvert \ge (1 - \gamma) (r + 1) \left\lvert X \right\rvert
-\quad \text{and} \quad \left\lvert T \right\rvert \le 2 r^3,$$
+\quad \text{and} \quad \left\lvert T \right\rvert \le 12 \cdot 28^{204} r^{206},$$
 
 where $\log$ is the natural logarithm.
-
-The formalization proves Theorem 1.2 by the argument of Zeyan Song, *Few translates via period
-lattices* ([hexagon:2612.07036](https://hexagonmath.org/2612.07036v1)).
 
 [Challenge.lean](CountingSetsWithGivenDoublingViaDimensionPalomar/Challenge.lean) contains these two
 statements in terms of Mathlib, under the library names with a prime and with `sorry` placeholders.
@@ -48,10 +46,11 @@ depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 | Files in `CountingSetsWithGivenDoublingViaDimension/` | Contents |
 | --- | --- |
 | `Rank/` | The dimension of the affine span, and subsets whose rank is robust |
-| `FreimanLemma/` | Freiman's lemma and the separation arguments behind it |
+| `FreimanLemma/` | Freiman's lemma, with weights and for two different sets |
+| `Tower.lean` | Towers of twos and the iterated logarithm |
 | `AffineImages.lean` | The number of affine images of a set of full rank in an interval |
 | `SumsetFamily/` | The family of Theorem 1.1, its extremal construction and the binomial estimates |
-| `Translates/` | The theorem of Song: periods, Heller's bound and the basis of vertices |
+| `Translates/` | Large sumsets from few translates |
 | `Supersaturation.lean` | Sets that contain most sums of a set of robust rank |
 | `Containers/` | Containers for sets of full rank with a small sumset |
 | `FreimanTheorem.lean` | Freiman's theorem with a model of full rank |

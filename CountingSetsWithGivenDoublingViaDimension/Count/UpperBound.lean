@@ -16,9 +16,9 @@ import Mathlib.Data.Nat.Choose.Bounds
 # The upper bound for the count
 
 The upper bound of Theorem 1.1 of the paper, through Lemma 2.3, which bounds the size of
-`boxFamily (boxSize k m) d k m` for `m ≤ k ^ (1 + alpha)` and an allowed dimension `d`. For large
-`k`, namely `k ≥ 2 ^ 1536`, the bound comes from the containers of Theorem 3.1 and the binomial
-estimates of Appendix A. For the remaining `k` every `k`-subset of the box is counted.
+`boxFamily (boxSize k m) d k m` for `m ≤ k ^ (1 + alpha)`, an allowed dimension `d` and
+`logStar k ≥ 2 ^ 40000`. The bound comes from the containers of Theorem 3.1 and the binomial
+estimates of Appendix A.
 
 ## Main statements
 
@@ -110,38 +110,7 @@ private lemma log_card_box_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)
   exact mul_le_mul (dim_le_two_mul_rpow_alpha hm hd) (log_boxSize_le hk hm)
     ((sq_nonneg _).trans (sq_le_log_boxSize (m := m) hk)) (by positivity)
 
-/-! ### Small `k`: all subsets of the box -/
-
-private lemma card_boxFamily_le_pow (s d k m : ℕ) :
-    #(boxFamily s d k m) ≤ (2 * s + 1) ^ (d * k) := by
-  have h : boxFamily s d k m ⊆ (box s d).powersetCard k := by
-    intro B hB
-    obtain ⟨hBs, hBk, -⟩ := mem_boxFamily.1 hB
-    exact mem_powersetCard.2 ⟨hBs, hBk⟩
-  grw [h, card_powersetCard, Nat.choose_le_pow]
-  rw [card_box, pow_mul]
-
-private lemma two_mul_boxSize_add_one_le_exp (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) :
-    2 * boxSize k m + 1 ≤ 2 * (exp (10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20) * k) + 1 := by
-  grw [boxSize, Nat.floor_le (zero_le_one.trans (one_le_exp_mul hk)),
-    changExponent_max_doubling_le hk hm]
-
-private lemma two_rpow_crudeError (k : ℕ) : (2 : ℝ) ^ (crudeError k * k) =
-    (2 * (exp (10 ^ 59 * (2 * (k : ℝ) ^ alpha) ^ 20) * k) + 1) ^ (k * k) := by
-  rw [crudeError, mul_right_comm, mul_comm, rpow_mul (by norm_num),
-    rpow_logb (by norm_num) (by norm_num) (by positivity), ← Nat.cast_mul, rpow_natCast]
-
-private lemma card_boxFamily_le_crude (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha))
-    (hd : d ∈ dims k m) :
-    #(boxFamily (boxSize k m) d k m) ≤ (2 : ℝ) ^ (crudeError k * k) := by
-  have hdk : d * k ≤ k * k := Nat.mul_le_mul_right k (by grind [mem_dims.1 hd])
-  rw [two_rpow_crudeError]
-  grw [card_boxFamily_le_pow]
-  push_cast
-  grw [two_mul_boxSize_add_one_le_exp hk hm]
-  exact pow_le_pow_right₀ (le_add_of_nonneg_left (by positivity)) hdk
-
-/-! ### Large `k`: containers -/
+/-! ### Containers -/
 
 private lemma sq_rpow_alpha_le (hk : 1 ≤ k) {γ : ℝ} (hγ : (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ γ) :
     ((k : ℝ) ^ alpha) ^ 2 ≤ γ * k := by
@@ -270,16 +239,16 @@ private lemma card_boxFamily_le_sum {𝒳 : Finset (Finset (Fin d → ℤ))}
   simp
 
 private lemma card_boxFamily_le_fine (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha))
-    (hd : d ∈ dims k m) (hL : 2 ^ 1536 ≤ (k : ℝ)) :
+    (hd : d ∈ dims k m) (hL : 2 ^ 40000 ≤ logStar k) :
     #(boxFamily (boxSize k m) d k m) ≤
       (2 : ℝ) ^ (fineError k * k) * (progLength k m d).choose (k - d + 1) := by
   have h1 := logBoxBound_le_sqrt hL
   have h2 := eighty_mul_sq_le hL
   have h3 := containers_factor_le hL
-  have h4 := containersConst_gammaSeq_le hk
-  have h5 := rpow_neg_quarter_le_gammaSeq hk
+  have h4 := containersConst_gammaSeq_le hL
+  have h5 := rpow_neg_quarter_le_gammaSeq hL
   have hγ9 := gammaSeq_le hL
-  have hγ0 := gammaSeq_pos hk
+  have hγ0 := gammaSeq_pos hL
   have hsize := eighty_mul_div_le hk hm hd h2 h5
   have htm : log #(box (boxSize k m) d) ≤ √m :=
     (log_card_box_le hk hm hd).trans
@@ -303,20 +272,16 @@ private lemma card_boxFamily_le_fine (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 +
 /-! ### The upper bound -/
 
 /-- **Lemma 2.3**, with the error `errorTerm k`. -/
-lemma card_boxFamily_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) (hd : d ∈ dims k m) :
+lemma card_boxFamily_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) (hd : d ∈ dims k m)
+    (hL : 2 ^ 40000 ≤ logStar k) :
     #(boxFamily (boxSize k m) d k m) ≤
       (2 : ℝ) ^ (errorTerm k * k) * (progLength k m d).choose (k - d + 1) := by
-  rcases le_total (2 ^ 1536) (k : ℝ) with hL | hL
-  · grw [card_boxFamily_le_fine hk hm hd hL, fineError_le_errorTerm hL]
-    exact one_le_two
-  · obtain ⟨hd1, hdk, hcond⟩ := mem_dims.1 hd
-    have hpos : (1 : ℝ) ≤ (progLength k m d).choose (k - d + 1) := by
-      exact_mod_cast Nat.choose_pos (le_progLength hd1 hdk hcond)
-    grw [← hpos, mul_one, card_boxFamily_le_crude hk hm hd, crudeError_le_errorTerm hk hL]
-    exact one_le_two
+  grw [card_boxFamily_le_fine hk hm hd hL, fineError_le_errorTerm hL]
+  exact one_le_two
 
 /-- The upper bound of **Theorem 1.1**. -/
-lemma card_sumsetFamily_le (hk : 2 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) :
+lemma card_sumsetFamily_le (hk : 2 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha))
+    (hL : 2 ^ 40000 ≤ logStar k) :
     #(sumsetFamily n k m) ≤ (2 : ℝ) ^ (errorTerm k * k) * mainSum n k m := by
   grw [card_sumsetFamily_le_sum hk]
   rw [mainSum]
@@ -324,6 +289,6 @@ lemma card_sumsetFamily_le (hk : 2 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)) :
   rw [mul_sum]
   apply sum_le_sum
   intro d hd
-  grw [mul_left_comm, card_boxFamily_le (by grind) hm hd]
+  grw [mul_left_comm, card_boxFamily_le (by grind) hm hd hL]
 
 end CountingDoubling

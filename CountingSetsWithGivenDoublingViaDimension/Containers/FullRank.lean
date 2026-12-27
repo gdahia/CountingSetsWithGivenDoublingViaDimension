@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CountingSetsWithGivenDoublingViaDimension.Translates.FewTranslates
+public import CountingSetsWithGivenDoublingViaDimension.Translates.SamplingConstant
 import ContainersForSumsets.Sumset.Containers
 import CountingSetsWithGivenDoublingViaDimension.Containers.ApproximateSumset
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
@@ -37,15 +37,46 @@ open scoped Pointwise
 namespace CountingDoubling
 
 /-- The exponent of `d` in the bound on the number of containers. -/
-@[expose] def containersExp : ℕ := 3
+@[expose] def containersExp : ℕ := fewTranslatesExp + 2
 
 /-- The constant `M(γ)` in the bound on the number of containers. -/
 noncomputable def containersConst (γ : ℝ) : ℝ :=
   2 ^ 17 / (supsatConst γ * γ)
 
-lemma containersConst_eq (γ : ℝ) : containersConst γ = 2 ^ 21 / γ ^ 2 := by
-  rw [containersConst, supsatConst_eq]
-  ring
+lemma containersConst_nonneg {γ : ℝ} (hγ : 0 < γ) : 0 ≤ containersConst γ := by
+  have := supsatConst_pos hγ
+  unfold containersConst
+  positivity
+
+/-- An upper bound for `M(γ)` in terms of a tower of twos. -/
+lemma containersConst_le_tower {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1) :
+    containersConst γ ≤ tower (3 * samplingHeight γ + 5) := by
+  set T := tower (3 * samplingHeight γ + 4) with hT
+  have hT1 : (1 : ℝ) ≤ T := mod_cast (Nat.zero_le _).trans_lt (lt_tower _)
+  have hC0 : 0 < fewTranslatesConst := by
+    rw [fewTranslatesConst]
+    positivity
+  have hC : fewTranslatesConst ≤ 2 ^ 1024 := by
+    rw [fewTranslatesConst]
+    grw [(by norm_num : (12 : ℝ) ≤ 2 ^ 4), (by norm_num : (28 : ℝ) ≤ 2 ^ 5)]
+    rw [← pow_mul, ← pow_add]
+  have h : containersConst γ ≤ 2 ^ 1044 * γ⁻¹ ^ 2 * T := by
+    have hlow := le_supsatConst hγ hγ1
+    rw [← hT] at hlow
+    calc containersConst γ ≤ 2 ^ 17 / (γ / (8 * T * fewTranslatesConst) * γ) :=
+          div_le_div_of_nonneg_left (by positivity) (by positivity)
+            (mul_le_mul_of_nonneg_right hlow hγ.le)
+      _ = 2 ^ 20 * fewTranslatesConst * γ⁻¹ ^ 2 * T := by
+          field_simp
+          ring
+      _ ≤ 2 ^ 20 * 2 ^ 1024 * γ⁻¹ ^ 2 * T := by gcongr
+      _ = 2 ^ 1044 * γ⁻¹ ^ 2 * T := by rw [← pow_add]
+  have hbig : 2 ^ 1044 * γ⁻¹ ^ 2 ≤ (T : ℝ) :=
+    (pow_mul_pow_le_samplingHeight hγ hγ1 (by norm_num) (by norm_num)).trans
+      (mod_cast (lt_tower _).le.trans (tower_mono (by grind)))
+  grw [h, hbig, ← sq]
+  refine (pow_le_pow_right₀ hT1 (by norm_num : 2 ≤ 16)).trans ?_
+  exact_mod_cast tower_succ_pow_le (h := 3 * samplingHeight γ + 3) (by grind)
 
 /-- The square of the parameter `ε` with which the containers for sumsets are applied. -/
 private noncomputable def epsSq (γ σ : ℝ) (d : ℕ) : ℝ :=
@@ -96,14 +127,14 @@ private lemma robustDelta_mul_mul {γ σ : ℝ} (hσ : 0 < σ) {d : ℕ} (hd : 1
   field_simp
 
 private lemma two_mul_epsSq_eq {γ σ : ℝ} (hγ : 0 < γ) {d : ℕ} (hd : (0 : ℝ) < d) :
-    2 * epsSq γ σ d = supsatConst γ * robustDelta γ σ d / d := by
+    2 * epsSq γ σ d = supsatConst γ * robustDelta γ σ d / d ^ fewTranslatesExp := by
   have hc := supsatConst_pos hγ
-  rw [epsSq, robustDelta, containersExp]
+  rw [epsSq, robustDelta, containersExp, pow_add]
   field_simp
 
 private lemma two_mul_epsSq_le {γ σ : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) {d r : ℕ}
     (hr : 1 ≤ r) (hrd : r ≤ d) :
-    2 * epsSq γ σ d ≤ supsatConst γ * robustDelta γ σ d / r := by
+    2 * epsSq γ σ d ≤ supsatConst γ * robustDelta γ σ d / r ^ fewTranslatesExp := by
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   have hδ := robustDelta_pos hγ hσ (hr.trans hrd)
   have hc := supsatConst_pos hγ
@@ -193,7 +224,7 @@ private lemma forty_mul_div_le {γ k x : ℝ} {d : ℕ} (hγ : 0 < γ) (hd : 1 �
 private lemma epsSq_mul_le {γ σ : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) {d : ℕ} (hd : 1 ≤ d) (x : ℝ) :
     epsSq γ σ d * x ^ 2 ≤ supsatConst γ * robustDelta γ σ d * x ^ 2 := by
   have h := two_mul_epsSq_le hγ hσ le_rfl hd
-  rw [Nat.cast_one, div_one] at h
+  rw [Nat.cast_one, one_pow, div_one] at h
   gcongr
   linarith [epsSq_pos hγ hσ hd]
 
@@ -235,7 +266,7 @@ private lemma missing_robust_le {γ σ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
     (hcard : (1 - robustDelta γ σ d * d) * #X ≤ #X') (hr : 1 ≤ rank X') (hrd : rank X' ≤ d)
     (hmiss : #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ Y) ≤ epsSq γ σ d * #X ^ 2) :
     #((X' ×ˢ X').filter fun (a, b) ↦ a + b ∉ Y ∩ (X' + X')) ≤
-      supsatConst γ * robustDelta γ σ d / rank X' * #X' ^ 2 := by
+      supsatConst γ * robustDelta γ σ d / rank X' ^ fewTranslatesExp * #X' ^ 2 := by
   have hσ0 : 0 < σ := by linarith
   have h2 : (#X : ℝ) ^ 2 ≤ 2 * #X' ^ 2 :=
     sq_le_two_mul_sq (by linarith [robustDelta_mul_le hγ hσ hd]) (Nat.cast_nonneg _) hcard

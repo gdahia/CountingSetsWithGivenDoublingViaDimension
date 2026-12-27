@@ -27,6 +27,8 @@ real vector space, and `rank` that of a finite subset of `ι → ℤ`, viewed in
 
 ## Main statements
 
+* `CountingDoubling.affineRank_le_image_add_finrank_ker`: a linear map lowers the rank by at most
+  the dimension of its kernel.
 * `CountingDoubling.exists_toReal_notMem_affineSpan`: a set of larger rank has a point outside the
   affine span of the other.
 -/
@@ -38,7 +40,7 @@ open scoped Finset
 
 namespace CountingDoubling
 
-variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
 
 /-- The dimension of the affine span of `s`. -/
 noncomputable def affineRank (s : Set E) : ℕ :=
@@ -96,12 +98,40 @@ lemma exists_notMem_affineSpan {s t : Set E} (hs : s.Finite) (h : affineRank s <
   have := finite_vectorSpan_of_finite ℝ hs
   exact h.not_ge (Submodule.finrank_mono (vectorSpan_le_of_subset_affineSpan hsub))
 
+private lemma vectorSpan_image_eq_map (f : E →ₗ[ℝ] F) (s : Set E) :
+    vectorSpan ℝ (f '' s) = (vectorSpan ℝ s).map f :=
+  (f.toAffineMap.map_vectorSpan (s := s)).symm
+
+private lemma finrank_ker_domRestrict_le (f : E →ₗ[ℝ] F) [FiniteDimensional ℝ (LinearMap.ker f)]
+    (V : Submodule ℝ E) :
+    finrank ℝ (LinearMap.ker (f.domRestrict V)) ≤ finrank ℝ (LinearMap.ker f) := by
+  rw [LinearMap.ker_domRestrict, ← Submodule.finrank_map_subtype_eq, Submodule.map_comap_subtype]
+  exact Submodule.finrank_mono inf_le_right
+
+/-- A linear map lowers the rank by at most the dimension of its kernel. -/
+lemma affineRank_le_image_add_finrank_ker (f : E →ₗ[ℝ] F) [FiniteDimensional ℝ (LinearMap.ker f)]
+    {s : Set E} (hs : s.Finite) :
+    affineRank s ≤ affineRank (f '' s) + finrank ℝ (LinearMap.ker f) := by
+  have := finite_vectorSpan_of_finite ℝ hs
+  have h := (f.domRestrict (vectorSpan ℝ s)).finrank_range_add_finrank_ker
+  rw [LinearMap.range_domRestrict, ← vectorSpan_image_eq_map] at h
+  unfold affineRank
+  grind [finrank_ker_domRestrict_le f (vectorSpan ℝ s)]
+
 lemma affineSpan_eq_top_iff_affineRank [FiniteDimensional ℝ E] {s : Set E} (hs : s.Nonempty) :
     affineSpan ℝ s = ⊤ ↔ affineRank s = finrank ℝ E := by
   rw [AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ E E hs]
   refine ⟨?_, Submodule.eq_top_of_finrank_eq⟩
   intro h
   rw [affineRank, h, finrank_top]
+
+/-- The linear span exceeds the affine span by at most one dimension. -/
+lemma finrank_span_le_affineRank_add_one (s : Set E) :
+    finrank ℝ (Submodule.span ℝ s) ≤ affineRank s + 1 := by
+  have h := vectorSpan_eq_span_vsub_set_right ℝ (Set.mem_insert (0 : E) s)
+  simp only [vsub_eq_sub, sub_zero, Set.image_id', Submodule.span_insert_zero] at h
+  rw [← h]
+  exact affineRank_insert_le 0 s
 
 universe u
 
@@ -166,5 +196,9 @@ lemma rank_insert_of_notMem [DecidableEq (ι → ℤ)] {X : Finset (ι → ℤ)}
 least `r`. -/
 def HasRobustRank (δ : ℝ) (r : ℕ) (X : Finset (ι → ℤ)) : Prop :=
   ∀ X' ⊆ X, (1 - δ) * #X ≤ #X' → r ≤ rank X'
+
+lemma HasRobustRank.mono {δ : ℝ} {r r' : ℕ} {X : Finset (ι → ℤ)} (h : HasRobustRank δ r X)
+    (hr : r' ≤ r) : HasRobustRank δ r' X :=
+  fun X' hX' hcard ↦ hr.trans (h X' hX' hcard)
 
 end CountingDoubling

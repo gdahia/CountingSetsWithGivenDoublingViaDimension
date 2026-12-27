@@ -102,9 +102,9 @@ private lemma pow_mul_choose_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alph
 
 /-- The lower bound of **Theorem 1.1**. -/
 lemma mainSum_le_card_sumsetFamily (hk : 1 ≤ k) (hmn : 4 * m ≤ n)
-    (hm : m ≤ (k : ℝ) ^ (1 + alpha)) :
+    (hm : m ≤ (k : ℝ) ^ (1 + alpha)) (hL : 2 ^ 40000 ≤ logStar k) :
     (2 : ℝ) ^ (-(errorTerm k * k)) * mainSum n k m ≤ #(sumsetFamily n k m) := by
-  grw [← lowerError_le_errorTerm hk]
+  grw [← lowerError_le_errorTerm hL]
   swap
   · exact one_le_two
   rw [rpow_neg (by norm_num), two_rpow_lowerError hk, inv_mul_le_iff₀ (lossBound_pos hk)]
