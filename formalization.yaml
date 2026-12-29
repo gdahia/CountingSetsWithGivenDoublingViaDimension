@@ -108,9 +108,9 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       The proof of Theorem 1.2 uses its weak polynomial Freiman-Ruzsa theorem over the integers.
-      PFR declares MeasureTheory.Measure.support, as does Mathlib in
-      Mathlib.MeasureTheory.Measure.Support, so a file cannot import both that module and the
-      library or Solution.lean. This is to be resolved upstream by a rename in PFR.
+      PFR declares ProbabilityTheory.IdentDistrib.prodMk, ProbabilityTheory.CondIndepFun and
+      ProbabilityTheory.condIndepFun_iff, as does Mathlib, so a file outside the module system
+      cannot import both the Mathlib modules that declare them and the library or Solution.lean.
   - id: "https://github.com/gdahia/ChangFreimanRuzsa"
     relationship: "builds-on"
     note: "The proof of Theorem 1.1 uses its version of Chang's theorem for sets of integers."

@@ -14,7 +14,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "PFR"
 git = "https://github.com/teorth/pfr.git"
-rev = "7849ee69585c43b67f166e11a00e6cb1a3c0bde5"
+rev = "52454fd707e7257b7c404423193ea2531c6509ff"
 
 # Source of the progressions `GAP` in Chang's theorem. Pinned to the revision in PFR's manifest.
 [[require]]
