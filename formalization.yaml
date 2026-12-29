@@ -33,8 +33,7 @@ sources:
     location: "https://arxiv.org/abs/2609.05384v2"
     relationship: "formalizes"
     note: >-
-      Theorems 1.1 and 1.2. See fidelity.divergences for the differences from the paper. The TeX
-      source is in paper/ and keeps its original copyright.
+      Theorems 1.1 and 1.2. See fidelity.divergences for the differences from the paper.
     license: "unknown"
     author_endorsement: "participated"
   - title: "A polynomial bound in Freiman's theorem"
