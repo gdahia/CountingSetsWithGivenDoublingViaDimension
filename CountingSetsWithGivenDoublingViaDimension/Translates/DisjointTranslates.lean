@@ -59,7 +59,7 @@ end Hom
 private lemma exists_subset_injOn_ne {α β : Type*} [DecidableEq β] (f : α → β) (e : β)
     {X : Finset α} {j : ℕ} (hj : j ≤ #(X.image f) - 1) :
     ∃ U ⊆ X, #U = j ∧ Set.InjOn f U ∧ ∀ u ∈ U, f u ≠ e := by
-  obtain ⟨T, hT, hTj⟩ := exists_subset_card_eq (hj.trans (pred_card_le_card_erase (a := e)))
+  obtain ⟨T, hT, hTj⟩ := exists_subset_card_eq (hj.trans (card_sub_one_le_card_erase (a := e)))
   obtain ⟨U, hU, hinj, himg⟩ := exists_subset_injOn_image_eq_of_surjOn (f := f) X T
     (by grind [Set.SurjOn])
   have hUj : #U = j := by rw [← hTj, ← himg, card_image_of_injOn hinj]

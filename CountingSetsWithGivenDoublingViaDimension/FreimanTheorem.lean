@@ -8,7 +8,9 @@ module
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Combinatorics.Additive.FreimanHom
+import AddCombi.GAP.Basic
 import ChangFreimanRuzsa.Explicit
+import ChangFreimanRuzsa.GAP.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
@@ -211,28 +213,32 @@ end Projection
 section Progression
 
 /-- The coefficients `0 ≤ w ≤ P.bound` of a point `x` of `P`, so that
-`x = P.origin + P.hom w`. -/
-private noncomputable def coefficients (P : GAP ℤ) : ℤ → Fin P.dim → ℤ :=
-  Function.invFunOn (fun w ↦ P.origin + P.hom w) (Set.Icc 0 fun i ↦ (P.bound i : ℤ))
+`x = P.origin + P.stepsHom w`. -/
+private noncomputable def coefficients (P : GAP (Fin d) ℤ) : ℤ → Fin d → ℤ :=
+  Function.invFunOn (fun w ↦ P.origin + P.stepsHom w) (Set.Icc 0 fun i ↦ (P.bound i : ℤ))
 
-private lemma coefficients_mem_Icc_and_eq {P : GAP ℤ} {x : ℤ} (hx : x ∈ P.toFinset) :
+private lemma coefficients_mem_Icc_and_eq {d : ℕ} {P : GAP (Fin d) ℤ} {x : ℤ}
+    (hx : x ∈ P.pointFinset) :
     coefficients P x ∈ Set.Icc 0 (fun i ↦ (P.bound i : ℤ)) ∧
-      P.origin + P.hom (coefficients P x) = x := by
+      P.origin + P.stepsHom (coefficients P x) = x := by
   apply Function.invFunOn_pos
-  simpa [ConvexProgression.mem_def, ConvexBody.latticePoints_box] using hx
+  obtain ⟨w, hw, rfl⟩ := GAP.mem_iff_exists_point.1 (GAP.mem_pointFinset.1 hx)
+  exact ⟨fun i ↦ w i, ⟨fun i ↦ by simp, fun i ↦ by simpa using hw i⟩,
+    (P.point_eq_stepsHom w).symm⟩
 
-private lemma coefficients_nonneg_and_le {P : GAP ℤ} {x : ℤ} (hx : x ∈ P.toFinset) (i : Fin P.dim) :
+private lemma coefficients_nonneg_and_le {d : ℕ} {P : GAP (Fin d) ℤ} {x : ℤ}
+    (hx : x ∈ P.pointFinset) (i : Fin d) :
     0 ≤ coefficients P x i ∧ coefficients P x i ≤ P.bound i := by
   obtain ⟨⟨h₀, h₁⟩, -⟩ := coefficients_mem_Icc_and_eq hx
   exact ⟨h₀ i, h₁ i⟩
 
-private lemma bound_le_card {P : GAP ℤ} (hP : P.Proper (2 : ℕ)) (i : Fin P.dim) :
-    P.bound i ≤ #P.toFinset := by
-  rw [GAP.card_eq_size (hP.mono (by simp [ConvexBody.zero_mem_box]) zero_le_one (by norm_num)),
-    GAP.size]
+private lemma bound_le_card {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ)) (i : Fin d) :
+    P.bound i ≤ #P.pointFinset := by
+  rw [GAP.isProper_one_iff_card_eq_size.1 (hP.mono zero_le_one (by norm_num)), GAP.size]
   exact (Nat.le_succ _).trans (single_le_prod (fun j _ ↦ Nat.le_add_left 1 _) (mem_univ i))
 
-private lemma coefficients_injOn {P : GAP ℤ} {A : Finset ℤ} (hAP : A ⊆ P.toFinset) :
+private lemma coefficients_injOn {d : ℕ} {P : GAP (Fin d) ℤ} {A : Finset ℤ}
+    (hAP : A ⊆ P.pointFinset) :
     Set.InjOn (coefficients P) A := by
   intro a ha b hb h
   obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq (hAP ha)
@@ -240,60 +246,63 @@ private lemma coefficients_injOn {P : GAP ℤ} {A : Finset ℤ} (hAP : A ⊆ P.t
   rw [← ha', ← hb', h]
 
 /-- On a `2`-proper progression, equal sums of two points have equal sums of coefficients. -/
-private lemma add_eq_add_of_proper {P : GAP ℤ} (hP : P.Proper (2 : ℕ)) {a b c d : ℤ}
-    (ha : a ∈ P.toFinset) (hb : b ∈ P.toFinset) (hc : c ∈ P.toFinset) (hd : d ∈ P.toFinset)
-    (h : a + b = c + d) :
-    coefficients P a + coefficients P b = coefficients P c + coefficients P d := by
+private lemma add_eq_add_of_isProper {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ))
+    {a b c e : ℤ}
+    (ha : a ∈ P.pointFinset) (hb : b ∈ P.pointFinset) (hc : c ∈ P.pointFinset)
+    (he : e ∈ P.pointFinset) (h : a + b = c + e) :
+    coefficients P a + coefficients P b = coefficients P c + coefficients P e := by
   obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq ha
   obtain ⟨-, hb'⟩ := coefficients_mem_Icc_and_eq hb
   obtain ⟨-, hc'⟩ := coefficients_mem_Icc_and_eq hc
-  obtain ⟨-, hd'⟩ := coefficients_mem_Icc_and_eq hd
+  obtain ⟨-, he'⟩ := coefficients_mem_Icc_and_eq he
   rw [← sub_eq_zero]
-  apply (GAP.proper_natCast_iff_relations 2 P).1 hP
+  apply (GAP.isProper_natCast_iff_relations 2 P).1 hP
   · rw [GAP.relations, AddMonoidHom.mem_ker, map_sub, map_add, map_add, sub_eq_zero]
-    linear_combination ha' + hb' - hc' - hd' + h
+    linear_combination ha' + hb' - hc' - he' + h
   · intro i
     obtain ⟨_, _⟩ := coefficients_nonneg_and_le ha i
     obtain ⟨_, _⟩ := coefficients_nonneg_and_le hb i
     obtain ⟨_, _⟩ := coefficients_nonneg_and_le hc i
-    obtain ⟨_, _⟩ := coefficients_nonneg_and_le hd i
+    obtain ⟨_, _⟩ := coefficients_nonneg_and_le he i
     rw [abs_le, Pi.sub_apply, Pi.add_apply, Pi.add_apply]
     push_cast
     constructor <;> linarith
 
-private lemma coefficients_isAddFreimanIso {P : GAP ℤ} (hP : P.Proper (2 : ℕ)) {A : Finset ℤ}
-    (hAP : A ⊆ P.toFinset) :
-    IsAddFreimanIso 2 (A : Set ℤ) (A.image (coefficients P) : Set (Fin P.dim → ℤ))
+private lemma coefficients_isAddFreimanIso {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ))
+    {A : Finset ℤ}
+    (hAP : A ⊆ P.pointFinset) :
+    IsAddFreimanIso 2 (A : Set ℤ) (A.image (coefficients P) : Set (Fin d → ℤ))
       (coefficients P) := by
   rw [coe_image, isAddFreimanIso_two]
   refine ⟨(coefficients_injOn hAP).bijOn_image, ?_⟩
-  intro a ha b hb c hc d hd
-  refine ⟨?_, add_eq_add_of_proper hP (hAP ha) (hAP hb) (hAP hc) (hAP hd)⟩
+  intro a ha b hb c hc e he
+  refine ⟨?_, add_eq_add_of_isProper hP (hAP ha) (hAP hb) (hAP hc) (hAP he)⟩
   intro h
   obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq (hAP ha)
   obtain ⟨-, hb'⟩ := coefficients_mem_Icc_and_eq (hAP hb)
   obtain ⟨-, hc'⟩ := coefficients_mem_Icc_and_eq (hAP hc)
-  obtain ⟨-, hd'⟩ := coefficients_mem_Icc_and_eq (hAP hd)
-  have hh := congrArg P.hom h
+  obtain ⟨-, he'⟩ := coefficients_mem_Icc_and_eq (hAP he)
+  have hh := congrArg P.stepsHom h
   rw [map_add, map_add] at hh
-  linear_combination hh - ha' - hb' + hc' + hd'
+  linear_combination hh - ha' - hb' + hc' + he'
 
-private lemma exists_affineMap_coefficients (P : GAP ℤ) :
-    ∃ Ψ : (Fin P.dim → ℝ) →ᵃ[ℝ] ℝ, ∀ x ∈ P.toFinset, Ψ (toReal _ (coefficients P x)) = x := by
+private lemma exists_affineMap_coefficients (P : GAP (Fin d) ℤ) :
+    ∃ Ψ : (Fin d → ℝ) →ᵃ[ℝ] ℝ, ∀ x ∈ P.pointFinset, Ψ (toReal _ (coefficients P x)) = x := by
   refine ⟨(Fintype.linearCombination ℝ fun i ↦ (P.step i : ℝ)).toAffineMap +
     AffineMap.const ℝ _ (P.origin : ℝ), ?_⟩
   intro x hx
   obtain ⟨-, h⟩ := coefficients_mem_Icc_and_eq hx
-  rw [GAP.hom_eq, GAP.stepsHom_apply] at h
+  rw [GAP.stepsHom_apply] at h
   have h' := congrArg (Int.cast : ℤ → ℝ) h
   push_cast at h'
   simp [Fintype.linearCombination_apply, toReal_apply, ← h', add_comm]
 
-private lemma exists_full_rank_of_subset_gap {P : GAP ℤ} {A : Finset ℤ} (hP : P.Proper (2 : ℕ))
-    (hAP : A ⊆ P.toFinset) :
-    ∃ (d : ℕ) (B : Finset (Fin d → ℤ)) (φ : (Fin d → ℝ) →ᵃ[ℝ] ℝ) (g : ℤ → Fin d → ℤ),
-      rank B = d ∧ IsAddFreimanIso 2 (A : Set ℤ) (B : Set (Fin d → ℤ)) g ∧
-      (∀ x ∈ A, φ (toReal _ (g x)) = x) ∧ ∀ x ∈ A, ∀ i, 0 ≤ g x i ∧ g x i ≤ #P.toFinset := by
+private lemma exists_full_rank_of_subset_gap {d : ℕ} {P : GAP (Fin d) ℤ} {A : Finset ℤ}
+    (hP : P.IsProper (2 : ℕ))
+    (hAP : A ⊆ P.pointFinset) :
+    ∃ (m : ℕ) (B : Finset (Fin m → ℤ)) (φ : (Fin m → ℝ) →ᵃ[ℝ] ℝ) (g : ℤ → Fin m → ℤ),
+      rank B = m ∧ IsAddFreimanIso 2 (A : Set ℤ) (B : Set (Fin m → ℤ)) g ∧
+      (∀ x ∈ A, φ (toReal _ (g x)) = x) ∧ ∀ x ∈ A, ∀ i, 0 ≤ g x i ∧ g x i ≤ #P.pointFinset := by
   obtain ⟨Ψ, hΨ⟩ := exists_affineMap_coefficients P
   obtain ⟨e, φ, hrank, hiso, hφ⟩ := exists_projection (A.image (coefficients P)) Ψ
   refine ⟨_, _, φ, (· ∘ e) ∘ coefficients P, hrank,
@@ -316,7 +325,7 @@ lemma exists_rank_eq_isAddFreimanIso {A : Finset ℤ} (hA : A.Nonempty) {κ : �
       rank B = d ∧ IsAddFreimanIso 2 (B : Set (Fin d → ℤ)) (A : Set ℤ) f ∧
       (∀ x ∈ B, φ (toReal (Fin d) x) = f x) ∧
       ∀ x ∈ B, ∀ i, 0 ≤ x i ∧ x i ≤ Real.exp (changExponent κ) * #A := by
-  obtain ⟨P, hP, hAP, -, hcard⟩ := exists_tProperGAP_subset_dim_le_card_le A hA le_rfl hκ hAA
+  obtain ⟨n, P, hP, hAP, -, hcard⟩ := exists_tProperGAP_subset_dim_le_card_le A hA le_rfl hκ hAA
   obtain ⟨d, B, φ, g, hrank, hg, hφ, hbound⟩ := exists_full_rank_of_subset_gap hP hAP
   let f : (Fin d → ℤ) → ℤ := fun b ↦ ⌊φ (toReal _ b)⌋
   have hfg (x) (hx : x ∈ A) : f (g x) = x := by simp [f, hφ x hx]

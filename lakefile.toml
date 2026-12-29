@@ -14,20 +14,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "PFR"
 git = "https://github.com/teorth/pfr.git"
-rev = "f494b1178185ae80757f60a08276e1b2fbdbc66f"
+rev = "7849ee69585c43b67f166e11a00e6cb1a3c0bde5"
 
-# Pinned to the revision in PFR's manifest.
+# Source of the progressions `GAP` in Chang's theorem. Pinned to the revision in PFR's manifest.
 [[require]]
 name = "AddCombi"
 git = "https://github.com/leanprover-community/add-combi.git"
-rev = "c5d9da6f4ecf55690b1285bbe0fd70f810850ee7"
+rev = "2c5566ec511fe222049b031366503688df58ac4d"
 
-# Source of Chang's theorem for sets of integers, with the bound linear in `|X|`. It brings in
-# APAP and Tau Ceti.
+# Source of Chang's theorem for sets of integers, with the bound linear in `|X|`. It brings in APAP.
 [[require]]
 name = "ChangFreimanRuzsa"
 git = "https://github.com/gdahia/ChangFreimanRuzsa"
-rev = "da628e51daae8e69d9b9801f6fac2e7d82350d18"
+rev = "deb804d0e6396e73d4d35c93acc660f956e426cd"
 
 # Source of the container theorem for sumsets (Campos, Theorem 4.2).
 [[require]]
@@ -53,12 +52,12 @@ name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"
 rev = "3d425859e73fcfbef85b9638c2a91708ef4a22d4"
 
-# Last, so that its pins of the shared dependencies take precedence on `lake update`. The version
-# is the one that the pinned Tau Ceti tag depends on, since Palomar requires the two to agree.
+# Last, so that its pins of the shared dependencies take precedence on `lake update`. Pinned to
+# the commit that PFR, APAP and add-combi pin.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0"
+rev = "d2686569a7d0d5ca44363542c6426a988443c157"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

@@ -108,11 +108,9 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       The proof of Theorem 1.2 uses its weak polynomial Freiman-Ruzsa theorem over the integers.
-      PFR declares Submodule.finrank, as does APAP, a dependency of ChangFreimanRuzsa, and
-      MeasureTheory.Measure.support, as does Mathlib. The library imports PFR and
-      ChangFreimanRuzsa privately in different modules, and a file outside the module system
-      that imports the library or Solution.lean fails to load. This is to be resolved upstream:
-      PFR is to rename its Measure.support, and Submodule.finrank is to move to AddCombi.
+      PFR declares MeasureTheory.Measure.support, as does Mathlib in
+      Mathlib.MeasureTheory.Measure.Support, so a file cannot import both that module and the
+      library or Solution.lean. This is to be resolved upstream by a rename in PFR.
   - id: "https://github.com/gdahia/ChangFreimanRuzsa"
     relationship: "builds-on"
     note: "The proof of Theorem 1.1 uses its version of Chang's theorem for sets of integers."
@@ -151,7 +149,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Eighteen instructions in turn. The first asked the agent to formalize every result proved in
+        Nineteen instructions in turn. The first asked the agent to formalize every result proved in
         the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
         Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
         and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
@@ -178,7 +176,8 @@ automation:
         to the proof that preceded the argument of Song, in preparation for PFR renaming its
         Measure.support and Submodule.finrank moving to AddCombi. The eighteenth asked it to keep an
         explicit error term in the exponent of Theorem 1.1, and the author chose to state it for k
-        above an explicit threshold.
+        above an explicit threshold. The nineteenth asked it to update PFR, to fix the clash of the
+        two Submodule.finrank, and ChangFreimanRuzsa to its latest commit.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
@@ -204,8 +203,9 @@ automation:
     modules, dependencies and constants that preceded the theorem of Song. Without that theorem the
     constants of the proof are of tower type, so it bounded the constant of the theorem of
     Bollobás, Leader and Tiba by a tower of twos, and stated Theorem 1.1 with
-    ε(k) = (log* k)^(-1/4000) for k at least a tower of twos of height 2^40000. Every proof is
-    checked by Lean.
+    ε(k) = (log* k)^(-1/4000) for k at least a tower of twos of height 2^40000. It then updated to
+    Lean v4.38.0-rc2 and adapted the full rank version of Freiman's theorem to the progressions of
+    AddCombi. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -241,4 +241,4 @@ alignment:
 
 acknowledgements: >-
   Lean 4 and Mathlib; the PFR project of Terence Tao and collaborators; the APAP project of Yaël
-  Dillies and Bhavik Mehta; the Tau Ceti project; the Palomar registry template.
+  Dillies and Bhavik Mehta; the Palomar registry template.

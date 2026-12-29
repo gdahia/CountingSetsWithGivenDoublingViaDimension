@@ -171,7 +171,7 @@ private lemma card_le_card_image_map_sub_add_one {q : G →+ Q} {B : Finset G} {
     (hB : ∀ b ∈ B, b₁ ≤ b ∧ b ≤ b₁ + g) : #B ≤ #(B.image fun b ↦ q (b - b₁)) + 1 := by
   grw [← image_subset_image (erase_subset (b₁ + g) B),
     card_image_of_injOn (injOn_map_sub_erase hg hq hB)]
-  exact Nat.le_add_of_sub_le pred_card_le_card_erase
+  exact Nat.le_add_of_sub_le card_sub_one_le_card_erase
 
 private lemma exists_three_translates_of_pos {A B : Finset G} {b₁ g : G} (hg : 0 < g)
     (hb₁ : b₁ ∈ B) (hb₂ : b₁ + g ∈ B) (hB : ∀ b ∈ B, b₁ ≤ b ∧ b ≤ b₁ + g) (hAB : #B ≤ #A) :
