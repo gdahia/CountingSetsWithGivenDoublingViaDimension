@@ -149,63 +149,29 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Nineteen instructions in turn. The first asked the agent to formalize every result proved in
-        the paper with explicit constants, the second pointed to DenseSetsWithoutLargeSumsets for
-        Chang's theorem, and the third asked it to use Minkowski's second theorem from Tau Ceti
-        and to import APAP. The fourth moved Chang's theorem to ChangFreimanRuzsa. The fifth asked
-        it to take the container theorem for sumsets from ContainersForSumsets, to replace the
-        theorem of Jing and Mudgal by the theorem of Bollobás, Leader and Tiba combined with
-        Ruzsa's lemma, and to move the theorem of Fox, Luo, Pham and Zhou to a separate
-        repository. The sixth asked it to use the bound linear in |X| that ChangFreimanRuzsa had
-        come to prove for sets of integers. The seventh asked it to update to the latest stable
-        Lean toolchain, to use the public ContainersForSumsets and
-        LargeSumsetsFromMediumSizedSubsets repositories, and to prove the theorem of Fox, Luo,
-        Pham and Zhou in this repository. The eighth asked it to adjust the project to the
-        author's standards for Lean formalizations and Palomar submissions. During this task the
-        author chose Theorems 1.1 and 1.2 as the results to present, and asked for statements
-        without definitions of their own. The ninth asked it to replace the argument for Freiman's
-        lemma via few translates by that of Song, the tenth to remove the results that were no
-        longer used, and the eleventh to bring the development back to the author's standards. The
-        twelfth asked it to repair the comparator job in continuous integration, looking first for
-        uses of grind on very large numbers, and then to check the repository against the
-        mechanical requirements of Palomar. The thirteenth asked it to record among the divergences
-        that the proof of Theorem 1.2 follows the argument of GPT as prompted by Song, the
-        fourteenth to make the error term of Theorem 1.1 explicit, and the fifteenth to record the
-        author's review of the statements in Challenge.lean and Solution.lean. The sixteenth asked it
-        to fix the error that Palomar reported on the submission. The seventeenth asked it to return
-        to the proof that preceded the argument of Song, in preparation for PFR renaming its
-        Measure.support and Submodule.finrank moving to AddCombi. The eighteenth asked it to keep an
-        explicit error term in the exponent of Theorem 1.1, and the author chose to state it for k
-        above an explicit threshold. The nineteenth asked it to update PFR, to fix the clash of the
-        two Submodule.finrank, and ChangFreimanRuzsa to its latest commit.
+        The instructions asked the agent to formalize every result proved in the paper with explicit
+        constants; to take Chang's theorem for sets of integers, with the bound linear in |X|, from
+        ChangFreimanRuzsa and the container theorem for sumsets from ContainersForSumsets; to
+        replace the theorem of Jing and Mudgal by the theorem of Bollobás, Leader and Tiba, from
+        LargeSumsetsFromMediumSizedSubsets, combined with Ruzsa's lemma; to prove the theorem of
+        Fox, Luo, Pham and Zhou in this repository; to make the error term in the exponent of
+        Theorem 1.1 explicit; to adjust the project to the author's standards for Lean
+        formalizations and Palomar submissions; to repair continuous integration; and to update the
+        toolchain and the dependencies. The author chose Theorems 1.1 and 1.2 as the results to
+        present, asked for statements without definitions of their own, and chose to state Theorem
+        1.1 for k above an explicit threshold.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. The agent fixed the statements and the
-    informal proofs and delegated the proofs of individual modules to subagents. For the seventh
-    instruction it moved the project to Lean and Mathlib v4.37.1, proved Theorem 1.1 of Fox, Luo,
-    Pham and Zhou in Translates/LargeDoubling.lean, and adapted the full rank version of
-    Freiman's theorem to the progressions of the current ChangFreimanRuzsa. In the restyling that
-    followed, it reorganized the library by mathematical object and stage of the proof, rewrote
-    proofs and docstrings, made auxiliary results private, moved Challenge.lean and Solution.lean
-    into CountingSetsWithGivenDoublingViaDimensionPalomar/, and reduced them, the README and this
-    file to the two main theorems, stated with Mathlib alone. For the ninth instruction it formalized
-    the theorem of Song, removed the modules and dependencies of the earlier argument and improved
-    the constants of Theorem 1.2. It then deleted the results that nothing used any more, and
-    finally split the long proofs of the modules written for Song's theorem into named lemmas,
-    made their auxiliary results private and trimmed their imports. When the continuous
-    integration jobs ran out of disk space, it found no grind certificate with a large constant in
-    the proofs behind the two theorems, replayed those proofs with the independent kernels of the
-    toolchain, and made the jobs free disk space before building. It then replaced the sequence
-    tending to zero in Theorem 1.1 by ε(k) = 2^1800 k^(-1/64), with an explicit choice of the
-    container parameter and an explicit threshold for large k, and renamed the theorem to match.
-    When Palomar refused the submission because its Mathlib differed from the one that Tau Ceti
-    depends on, it moved the project back to Lean and Mathlib v4.37.0. It later restored the
-    modules, dependencies and constants that preceded the theorem of Song. Without that theorem the
-    constants of the proof are of tower type, so it bounded the constant of the theorem of
-    Bollobás, Leader and Tiba by a tower of twos, and stated Theorem 1.1 with
-    ε(k) = (log* k)^(-1/4000) for k at least a tower of twos of height 2^40000. It then updated to
-    Lean v4.38.0-rc2 and adapted the full rank version of Freiman's theorem to the progressions of
-    AddCombi. Every proof is checked by Lean.
+    informal proofs and delegated the proofs of individual modules to subagents. It proved Theorem
+    1.1 of Fox, Luo, Pham and Zhou in Translates/LargeDoubling.lean and adapted the full rank
+    version of Freiman's theorem to the progressions of AddCombi. It organized the library by
+    mathematical object and stage of the proof, made auxiliary results private, put Challenge.lean
+    and Solution.lean in CountingSetsWithGivenDoublingViaDimensionPalomar/, and reduced them, the
+    README and this file to the two main theorems, stated with Mathlib alone. The constants of the
+    proof are of tower type, so it bounded the constant of the theorem of Bollobás, Leader and Tiba
+    by a tower of twos, and stated Theorem 1.1 with ε(k) = (log* k)^(-1/4000) for k at least a tower
+    of twos of height 2^40000. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -221,9 +187,12 @@ fidelity:
     dimension over ℝ of the direction of the affine span of X.
 
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers:
+    - "Gabriel Dahia"
+  notes: >-
+    Gabriel Dahia, an author of the source paper, reviewed the statements in Challenge.lean and
+    Solution.lean for correctness and fidelity to the paper.
 
 alignment:
   namespace: "CountingDoubling"
