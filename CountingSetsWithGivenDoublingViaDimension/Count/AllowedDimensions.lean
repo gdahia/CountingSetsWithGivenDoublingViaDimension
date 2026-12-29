@@ -9,6 +9,7 @@ public import CountingSetsWithGivenDoublingViaDimension.Count.ErrorTerm
 public import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Basic
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Dimension
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Lemma
 
 /-!
 # Allowed dimensions for small doubling

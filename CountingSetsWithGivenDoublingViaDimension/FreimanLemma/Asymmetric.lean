@@ -7,6 +7,7 @@ module
 
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
 import SumOfSetsInSeveralDimensions.ClosedForm
 
 /-!

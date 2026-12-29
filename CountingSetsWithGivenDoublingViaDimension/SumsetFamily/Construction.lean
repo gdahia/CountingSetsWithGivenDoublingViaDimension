@@ -10,6 +10,7 @@ public import Mathlib.Basic.Real.Basic
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Choose
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Dimension
 import Mathlib.Data.Finset.Sym
+import Mathlib.Tactic.Lemma
 
 /-!
 # A construction of sets with a small sumset
@@ -125,7 +126,7 @@ private lemma card_union_add_union_le (S T : Finset ℕ) :
   rw [union_add, add_union, add_union, add_comm T S, ← union_assoc, union_right_idem]
   grw [card_union_le, card_union_le, card_add_le (s := S) (t := T), card_add_self_le T]
 
-private lemma sumset_arith {d L : ℕ} (hd : 1 ≤ d) (hdk : d + 1 ≤ k)
+private lemma two_mul_sub_one_add_add_choose_le {d L : ℕ} (hd : 1 ≤ d) (hdk : d + 1 ≤ k)
     (h : (d + 1) * k ≤ m + (d + 1).choose 2)
     (hL : L + d = (m + (d + 1).choose 2 - (d - 1) * k) / 2 + 1) :
     2 * L - 1 + (k - d - 1 + 2) * (d - 1) + (d - 1 + 1).choose 2 ≤ m := by
@@ -179,7 +180,7 @@ private lemma card_build_add_build_le {d a b : ℕ} {T R : Finset ℕ} (hd : d �
     core_subset_image_range (by grind [le_progLength hd1 hdk h]) hRL
   rw [build]
   grw [card_union_add_union_le, card_core hb hR, hT, hR', hsub, card_image_range_add_self_le]
-  exact sumset_arith hd1 hdk h (progLength_add_eq hd1 hdk h)
+  exact two_mul_sub_one_add_add_choose_le hd1 hdk h (progLength_add_eq hd1 hdk h)
 
 private lemma build_mem_sumsetFamily {d : ℕ} {p : ℕ × ℕ × Finset ℕ × Finset ℕ}
     (hd : d ∈ dims k m) (hp : p ∈ params n k m d) : build p ∈ sumsetFamily n k m := by

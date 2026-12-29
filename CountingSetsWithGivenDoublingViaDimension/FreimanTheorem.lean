@@ -8,10 +8,11 @@ module
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Combinatorics.Additive.FreimanHom
-import AddCombi.GAP.Basic
 import ChangFreimanRuzsa.Explicit
 import ChangFreimanRuzsa.GAP.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A full rank version of Freiman's theorem
@@ -175,7 +176,9 @@ private lemma add_eq_add_of_comp_eq
       (Set.mem_image_of_mem (toReal (Fin n)) (mem_coe.mpr hd)))
   have h' : LinearMap.funLeft ℝ ℝ e (toReal (Fin n) (a + b)) =
       LinearMap.funLeft ℝ ℝ e (toReal (Fin n) (c + d)) := congrArg (toReal (Fin m)) h
-  have hz := he hmem (zero_mem _) <| by
+  have hz : toReal (Fin n) a -ᵥ toReal (Fin n) c +
+      (toReal (Fin n) b -ᵥ toReal (Fin n) d) = 0 := by
+    apply he hmem (zero_mem _)
     rw [map_zero, ← sub_eq_zero.mpr h', map_add (toReal (Fin n)), map_add (toReal (Fin n)),
       ← map_sub]
     congr 1
@@ -212,13 +215,14 @@ end Projection
 
 section Progression
 
+variable {d : ℕ}
+
 /-- The coefficients `0 ≤ w ≤ P.bound` of a point `x` of `P`, so that
 `x = P.origin + P.stepsHom w`. -/
 private noncomputable def coefficients (P : GAP (Fin d) ℤ) : ℤ → Fin d → ℤ :=
   Function.invFunOn (fun w ↦ P.origin + P.stepsHom w) (Set.Icc 0 fun i ↦ (P.bound i : ℤ))
 
-private lemma coefficients_mem_Icc_and_eq {d : ℕ} {P : GAP (Fin d) ℤ} {x : ℤ}
-    (hx : x ∈ P.pointFinset) :
+private lemma coefficients_mem_Icc_and_eq {P : GAP (Fin d) ℤ} {x : ℤ} (hx : x ∈ P.pointFinset) :
     coefficients P x ∈ Set.Icc 0 (fun i ↦ (P.bound i : ℤ)) ∧
       P.origin + P.stepsHom (coefficients P x) = x := by
   apply Function.invFunOn_pos
@@ -226,19 +230,18 @@ private lemma coefficients_mem_Icc_and_eq {d : ℕ} {P : GAP (Fin d) ℤ} {x : �
   exact ⟨fun i ↦ w i, ⟨fun i ↦ by simp, fun i ↦ by simpa using hw i⟩,
     (P.point_eq_stepsHom w).symm⟩
 
-private lemma coefficients_nonneg_and_le {d : ℕ} {P : GAP (Fin d) ℤ} {x : ℤ}
-    (hx : x ∈ P.pointFinset) (i : Fin d) :
+private lemma coefficients_nonneg_and_le {P : GAP (Fin d) ℤ} {x : ℤ} (hx : x ∈ P.pointFinset)
+    (i : Fin d) :
     0 ≤ coefficients P x i ∧ coefficients P x i ≤ P.bound i := by
   obtain ⟨⟨h₀, h₁⟩, -⟩ := coefficients_mem_Icc_and_eq hx
   exact ⟨h₀ i, h₁ i⟩
 
-private lemma bound_le_card {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ)) (i : Fin d) :
+private lemma bound_le_card {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ)) (i : Fin d) :
     P.bound i ≤ #P.pointFinset := by
   rw [GAP.isProper_one_iff_card_eq_size.1 (hP.mono zero_le_one (by norm_num)), GAP.size]
   exact (Nat.le_succ _).trans (single_le_prod (fun j _ ↦ Nat.le_add_left 1 _) (mem_univ i))
 
-private lemma coefficients_injOn {d : ℕ} {P : GAP (Fin d) ℤ} {A : Finset ℤ}
-    (hAP : A ⊆ P.pointFinset) :
+private lemma coefficients_injOn {P : GAP (Fin d) ℤ} {A : Finset ℤ} (hAP : A ⊆ P.pointFinset) :
     Set.InjOn (coefficients P) A := by
   intro a ha b hb h
   obtain ⟨-, ha'⟩ := coefficients_mem_Icc_and_eq (hAP ha)
@@ -246,8 +249,7 @@ private lemma coefficients_injOn {d : ℕ} {P : GAP (Fin d) ℤ} {A : Finset ℤ
   rw [← ha', ← hb', h]
 
 /-- On a `2`-proper progression, equal sums of two points have equal sums of coefficients. -/
-private lemma add_eq_add_of_isProper {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ))
-    {a b c e : ℤ}
+private lemma add_eq_add_of_isProper {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ)) {a b c e : ℤ}
     (ha : a ∈ P.pointFinset) (hb : b ∈ P.pointFinset) (hc : c ∈ P.pointFinset)
     (he : e ∈ P.pointFinset) (h : a + b = c + e) :
     coefficients P a + coefficients P b = coefficients P c + coefficients P e := by
@@ -268,9 +270,8 @@ private lemma add_eq_add_of_isProper {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsP
     push_cast
     constructor <;> linarith
 
-private lemma coefficients_isAddFreimanIso {d : ℕ} {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ))
-    {A : Finset ℤ}
-    (hAP : A ⊆ P.pointFinset) :
+private lemma coefficients_isAddFreimanIso {P : GAP (Fin d) ℤ} (hP : P.IsProper (2 : ℕ))
+    {A : Finset ℤ} (hAP : A ⊆ P.pointFinset) :
     IsAddFreimanIso 2 (A : Set ℤ) (A.image (coefficients P) : Set (Fin d → ℤ))
       (coefficients P) := by
   rw [coe_image, isAddFreimanIso_two]
@@ -297,9 +298,8 @@ private lemma exists_affineMap_coefficients (P : GAP (Fin d) ℤ) :
   push_cast at h'
   simp [Fintype.linearCombination_apply, toReal_apply, ← h', add_comm]
 
-private lemma exists_full_rank_of_subset_gap {d : ℕ} {P : GAP (Fin d) ℤ} {A : Finset ℤ}
-    (hP : P.IsProper (2 : ℕ))
-    (hAP : A ⊆ P.pointFinset) :
+private lemma exists_full_rank_of_subset_gap {P : GAP (Fin d) ℤ} {A : Finset ℤ}
+    (hP : P.IsProper (2 : ℕ)) (hAP : A ⊆ P.pointFinset) :
     ∃ (m : ℕ) (B : Finset (Fin m → ℤ)) (φ : (Fin m → ℝ) →ᵃ[ℝ] ℝ) (g : ℤ → Fin m → ℤ),
       rank B = m ∧ IsAddFreimanIso 2 (A : Set ℤ) (B : Set (Fin m → ℤ)) g ∧
       (∀ x ∈ A, φ (toReal _ (g x)) = x) ∧ ∀ x ∈ A, ∀ i, 0 ≤ g x i ∧ g x i ≤ #P.pointFinset := by

@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Dimension
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # Binomial coefficients of container sizes
@@ -140,7 +141,7 @@ private lemma choose_le_exp_mul_div_pow {n j : ℕ} (hj : 1 ≤ j) :
   have hj' : (0 : ℝ) < j := by exact_mod_cast hj
   calc (n.choose j : ℝ) ≤ n ^ j / j.factorial := Nat.choose_le_pow_div j n
     _ = (n / j) ^ j * (j ^ j / j.factorial) := by rw [div_pow]; field_simp
-    _ ≤ (n / j) ^ j * exp j := by gcongr; exact pow_div_factorial_le_exp _ j.cast_nonneg j
+    _ ≤ (n / j) ^ j * exp j := by grw [pow_div_factorial_le_exp _ j.cast_nonneg j]
     _ = (exp 1 * n / j) ^ j := by rw [← exp_one_pow, ← mul_pow]; ring
 
 private lemma choose_add_le_inv_pow {k j : ℕ} (hγ : 0 < γ) (hγ' : γ ≤ 1 / 5) (hj : 1 ≤ j)

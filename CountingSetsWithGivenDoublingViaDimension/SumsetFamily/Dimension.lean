@@ -9,6 +9,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
@@ -62,7 +63,8 @@ private lemma succ_mul_le_doubling (hdk : d + 1 ≤ k) (h : (d + 1) * k ≤ m + 
     (d + 1) * k ≤ m / k * k + 2 * (m / k : ℝ) ^ 2 := by
   have h1 := add_two_le_two_mul_div hdk h
   have h2 : 2 * (((d : ℝ) + 1) * k) ≤ 2 * m + d * (d + 1) := by
-    exact_mod_cast (two_mul_choose_two d) ▸ mul_add 2 m _ ▸ Nat.mul_le_mul_left 2 h
+    exact_mod_cast (by linarith [two_mul_choose_two d] :
+      2 * ((d + 1) * k) ≤ 2 * m + d * (d + 1))
   have hm : (m : ℝ) = m / k * k := by field_simp [(cast_pos_of_succ_le hdk).ne']
   nlinarith [mul_le_mul h1 (by linarith : (d : ℝ) + 1 ≤ 2 * (m / k) - 1) (by positivity)
     (by positivity), d.cast_nonneg (α := ℝ)]

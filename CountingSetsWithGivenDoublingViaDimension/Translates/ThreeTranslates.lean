@@ -13,6 +13,8 @@ import Mathlib.Algebra.Order.Group.Equiv
 import Mathlib.Algebra.Order.Group.PiLex
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.GroupTheory.QuotientGroup.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Large sumsets from three translates
@@ -50,10 +52,14 @@ private lemma exists_card_le_card_filter_add_card_image (q : G → Q) {A : Finse
     {B' : Finset Q} (hB' : B'.Nonempty) (hAB : #B' ≤ #A) :
     ∃ β ∈ B', #B' ≤ #{a ∈ A | q a + β ∉ A.image q} + #(A.image q) := by
   by_contra! hlt
-  have h₁ : ∑ β ∈ B', #{a ∈ A | q a + β ∉ A.image q} < ∑ _β ∈ B', (#B' - #(A.image q)) :=
-    sum_lt_sum_of_nonempty hB' fun β hβ ↦ Nat.lt_sub_of_add_lt (hlt β hβ)
-  have h₂ : ∑ _a ∈ A, (#B' - #(A.image q)) ≤ ∑ a ∈ A, #{β ∈ B' | q a + β ∉ A.image q} :=
-    sum_le_sum fun a _ ↦ card_sub_card_le_card_filter_add_notMem (q a) _ _
+  have h₁ : ∑ β ∈ B', #{a ∈ A | q a + β ∉ A.image q} < ∑ _β ∈ B', (#B' - #(A.image q)) := by
+    apply sum_lt_sum_of_nonempty hB'
+    intro β hβ
+    exact Nat.lt_sub_of_add_lt (hlt β hβ)
+  have h₂ : ∑ _a ∈ A, (#B' - #(A.image q)) ≤ ∑ a ∈ A, #{β ∈ B' | q a + β ∉ A.image q} := by
+    apply sum_le_sum
+    intro a _
+    exact card_sub_card_le_card_filter_add_notMem (q a) _ _
   have h₃ := sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := A) (t := B')
     fun a β ↦ q a + β ∉ A.image q
   simp only [bipartiteAbove, bipartiteBelow] at h₃
@@ -161,7 +167,7 @@ private lemma injOn_map_sub_erase {q : G →+ Q} {B : Finset G} {b₁ g : G} (hg
   obtain ⟨hb₁b', hb'g⟩ := hB b' hbB'
   obtain hn0 | rfl | hn0 := lt_trichotomy n 0
   · exact absurd (hb'g.antisymm (add_le_of_sub_eq_zsmul hg hb₁b (neg_pos.2 hn0)
-      (by rw [neg_zsmul, hn, neg_sub]))) hne'
+      (by simp [neg_zsmul, hn]))) hne'
   · rw [zero_zsmul] at hn
     exact sub_eq_zero.1 hn.symm
   · exact absurd (hbg.antisymm (add_le_of_sub_eq_zsmul hg hb₁b' hn0 hn.symm)) hne
@@ -179,9 +185,8 @@ private lemma exists_three_translates_of_pos {A B : Finset G} {b₁ g : G} (hg :
   classical
   let q := QuotientAddGroup.mk' (AddSubgroup.zmultiples g)
   have hqg : q g = 0 := (QuotientAddGroup.eq_zero_iff g).2 (AddSubgroup.mem_zmultiples g)
-  have hq (x : G) (hx : q x = 0) : x ∈ AddSubgroup.zmultiples g :=
-    (QuotientAddGroup.eq_zero_iff x).1 hx
-  have h₃ := card_le_card_image_map_sub_add_one hg.le hq hB
+  have h₃ := card_le_card_image_map_sub_add_one (q := q) hg.le
+    (fun x ↦ (QuotientAddGroup.eq_zero_iff x).1) hB
   obtain ⟨β, hβ, h₄⟩ := exists_card_le_card_filter_add_card_image q
     (B' := B.image fun b ↦ q (b - b₁)) (image_nonempty.2 ⟨b₁, hb₁⟩) (card_image_le.trans hAB)
   obtain ⟨b, hb, rfl⟩ := mem_image.1 hβ

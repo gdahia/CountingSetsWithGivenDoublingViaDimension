@@ -7,6 +7,8 @@ module
 
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 import PFR.WeakPFR
 
 /-!
@@ -48,8 +50,8 @@ private lemma finrank_span_toReal_image_le {ι : Type*} [Finite ι] (S : Set (ι
     rw [Submodule.span_le]
     rintro _ ⟨s, hs, rfl⟩
     exact toReal_mem_span_range b ⟨s, Submodule.subset_span hs⟩
-  exact (Submodule.finrank_mono hle).trans
-    ((finrank_range_le_card _).trans_eq (Fintype.card_fin _))
+  grw [Submodule.finrank_mono hle]
+  exact (finrank_range_le_card _).trans_eq (Fintype.card_fin _)
 
 private lemma affineRank_toReal_image_le {ι : Type*} [Finite ι] (S : Set (ι → ℤ)) :
     affineRank (toReal ι '' S) ≤ AffineSpace.finrank ℤ S := by

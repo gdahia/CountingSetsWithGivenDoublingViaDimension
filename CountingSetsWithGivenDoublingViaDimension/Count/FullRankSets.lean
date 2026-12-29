@@ -10,6 +10,8 @@ public import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Basic
 import CountingSetsWithGivenDoublingViaDimension.AffineImages
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Reduction to full rank sets in a box

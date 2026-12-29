@@ -10,10 +10,11 @@ public import CountingSetsWithGivenDoublingViaDimension.Translates.SamplingConst
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Asymmetric
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
 import CountingSetsWithGivenDoublingViaDimension.Translates.DisjointTranslates
-import LargeSumsetsFromMediumSizedSubsets.AddCommGroup
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Freiman's lemma via few translates for sets of bounded rank
@@ -59,24 +60,24 @@ at least `r`. -/
 noncomputable def smallRankTranslates (r : ℕ) (γ : ℝ) : ℕ :=
   smallRankSample r γ + r
 
+private lemma le_samplingHeight_of_le {γ : ℝ} {r : ℕ} (hγ : 0 < γ) (hγ1 : γ ≤ 1)
+    (hr : r ≤ 2 ^ 31 / γ ^ 2) : r ≤ samplingHeight γ := by
+  have h := pow_mul_pow_le_samplingHeight hγ hγ1 (a := 31) (b := 2) (by norm_num) (by norm_num)
+  rw [inv_pow, ← div_eq_mul_inv] at h
+  exact_mod_cast hr.trans h
+
 /-- The number of translates for a rank `r ≤ 2 ^ 31 / γ ^ 2` is at most a tower of twos. -/
 lemma smallRankTranslates_le_tower {γ : ℝ} {r : ℕ} (hγ : 0 < γ) (hγ1 : γ ≤ 1)
-    (hr : (r : ℝ) ≤ 2 ^ 31 / γ ^ 2) :
-    smallRankTranslates r γ ≤ tower (3 * samplingHeight γ + 4) := by
+    (hr : r ≤ 2 ^ 31 / γ ^ 2) : smallRankTranslates r γ ≤ tower (3 * samplingHeight γ + 4) := by
   have hc : ⌊MediumSizedSubsets.c (2 * (r + 1)) (γ / 16)⌋₊ ≤
       tower (3 * samplingHeight γ + 3) :=
     Nat.floor_le_of_le (c_le_tower hγ hγ1 hr)
-  have hrN : r ≤ samplingHeight γ := by
-    have h := pow_mul_pow_le_samplingHeight hγ hγ1 (a := 31) (b := 2) (by norm_num) (by norm_num)
-    rw [inv_pow, ← div_eq_mul_inv] at h
-    exact_mod_cast hr.trans h
-  have hN : samplingHeight γ ≤ tower (3 * samplingHeight γ + 3) :=
-    (lt_tower _).le.trans (tower_mono (by grind))
+  have hr' : r ≤ tower (3 * samplingHeight γ + 3) :=
+    (le_samplingHeight_of_le hγ hγ1 hr).trans ((lt_tower _).le.trans (tower_mono (by grind)))
   have h16 : 16 * tower (3 * samplingHeight γ + 3) ≤ tower (3 * samplingHeight γ + 4) :=
     sixteen_mul_tower_le (by grind)
-  have h1 : 0 < tower (3 * samplingHeight γ + 3) := (Nat.zero_le _).trans_lt (lt_tower _)
   unfold smallRankTranslates smallRankSample
-  grind
+  grind [lt_tower (3 * samplingHeight γ + 3)]
 
 section Sample
 

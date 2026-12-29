@@ -154,9 +154,10 @@ automation:
         replace the theorem of Jing and Mudgal by the theorem of Bollobás, Leader and Tiba, from
         LargeSumsetsFromMediumSizedSubsets, combined with Ruzsa's lemma; to prove the theorem of
         Fox, Luo, Pham and Zhou in this repository; to make the error term in the exponent of
-        Theorem 1.1 explicit; to adjust the project to the author's standards for Lean
-        formalizations and Palomar submissions; to repair continuous integration; and to update the
-        toolchain and the dependencies. The author chose Theorems 1.1 and 1.2 as the results to
+        Theorem 1.1 explicit; to adjust the project, including the Lean code added later, to the
+        author's standards for Lean formalizations and Palomar submissions, and then to restyle the
+        older proofs to those standards as well; to repair continuous integration; and to update
+        the toolchain and the dependencies. The author chose Theorems 1.1 and 1.2 as the results to
         present, asked for statements without definitions of their own, and chose to state Theorem
         1.1 for k above an explicit threshold.
   spend_usd: "not tracked"
@@ -170,7 +171,8 @@ automation:
     README and this file to the two main theorems, stated with Mathlib alone. The constants of the
     proof are of tower type, so it bounded the constant of the theorem of Bollobás, Leader and Tiba
     by a tower of twos, and stated Theorem 1.1 with ε(k) = (log* k)^(-1/4000) for k at least a tower
-    of twos of height 2^40000. Every proof is checked by Lean.
+    of twos of height 2^40000. It later split the long proofs of these bounds into shorter lemmas,
+    and then restyled the older proofs. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-

@@ -68,7 +68,7 @@ private lemma sixteen_mul_le_two_pow {n : ℕ} (hn : 7 ≤ n) : 16 * n ≤ 2 ^ n
     grind
 
 private lemma seven_le_tower {h : ℕ} (hh : 3 ≤ h) : 7 ≤ tower h :=
-  (by decide : 7 ≤ tower 3).trans (tower_mono hh)
+  (by simp [tower] : 7 ≤ tower 3).trans (tower_mono hh)
 
 lemma sixteen_mul_tower_le {h : ℕ} (hh : 3 ≤ h) : 16 * tower h ≤ tower (h + 1) := by
   rw [tower_succ]

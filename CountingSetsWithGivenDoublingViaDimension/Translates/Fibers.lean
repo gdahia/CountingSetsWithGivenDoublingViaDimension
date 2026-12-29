@@ -9,6 +9,8 @@ public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
 import CountingSetsWithGivenDoublingViaDimension.Translates.ThreeTranslates
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Sumsets and fibers of a projection

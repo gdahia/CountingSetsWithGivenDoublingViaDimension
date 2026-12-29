@@ -8,6 +8,7 @@ module
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Tactic.Lemma
 
 /-!
 # Counting affine images

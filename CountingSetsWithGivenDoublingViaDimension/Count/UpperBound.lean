@@ -10,7 +10,7 @@ public import CountingSetsWithGivenDoublingViaDimension.Count.FullRankSets
 import CountingSetsWithGivenDoublingViaDimension.Count.AllowedDimensions
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Choose
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # The upper bound for the count
@@ -71,7 +71,7 @@ private lemma sq_le_log_boxSize (hk : 1 ≤ k) :
     (m / k : ℝ) ^ 2 ≤ log (2 * boxSize k m + 1) := by
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by linarith
-  calc (m / k : ℝ) ^ 2 ≤ max 2 (m / k : ℝ) ^ 2 := by gcongr; exact le_max_right _ _
+  calc (m / k : ℝ) ^ 2 ≤ max 2 (m / k : ℝ) ^ 2 := by grw [← le_max_right]
     _ ≤ changExponent (max 2 (m / k : ℝ)) := sq_le_changExponent two_le_max_doubling
     _ ≤ changExponent (max 2 (m / k : ℝ)) + log k := by linarith [log_nonneg hk1]
     _ = log (exp (changExponent (max 2 (m / k : ℝ))) * k) := by
@@ -110,6 +110,11 @@ private lemma log_card_box_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha)
   exact mul_le_mul (dim_le_two_mul_rpow_alpha hm hd) (log_boxSize_le hk hm)
     ((sq_nonneg _).trans (sq_le_log_boxSize (m := m) hk)) (by positivity)
 
+private lemma log_card_box_le_sqrt (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha))
+    (hd : d ∈ dims k m) (hL : 2 ^ 40000 ≤ logStar k) : log #(box (boxSize k m) d) ≤ √m :=
+  (log_card_box_le hk hm hd).trans
+    ((logBoxBound_le_sqrt hL).trans (sqrt_le_sqrt (mod_cast le_of_mem_dims hd)))
+
 /-! ### Containers -/
 
 private lemma sq_rpow_alpha_le (hk : 1 ≤ k) {γ : ℝ} (hγ : (k : ℝ) ^ (-(1 / 4) : ℝ) ≤ γ) :
@@ -119,7 +124,7 @@ private lemma sq_rpow_alpha_le (hk : 1 ≤ k) {γ : ℝ} (hγ : (k : ℝ) ^ (-(1
   calc ((k : ℝ) ^ alpha) ^ 2 = (k : ℝ) ^ (alpha * 2) := by
         rw [← rpow_natCast, ← rpow_mul hk0.le]; norm_num
     _ ≤ (k : ℝ) ^ (-(1 / 4) + 1 : ℝ) :=
-      rpow_le_rpow_of_exponent_le hk1 (by rw [alpha]; norm_num)
+      rpow_le_rpow_of_exponent_le hk1 (by norm_num [alpha])
     _ = (k : ℝ) ^ (-(1 / 4) : ℝ) * k := by rw [rpow_add hk0, rpow_one]
     _ ≤ γ * k := mul_le_mul_of_nonneg_right hγ hk0.le
 
@@ -172,8 +177,10 @@ private lemma one_le_log_inv_mul_log_two {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ �
   have h9 : (2 : ℝ) ≤ log 9 := by
     rw [le_log_iff_exp_le (by norm_num), (by norm_num : (2 : ℝ) = 1 + 1), exp_add]
     nlinarith [exp_one_lt_d9, exp_one_gt_d9]
-  have hlog : log 9 ≤ log (1 / γ) :=
-    log_le_log (by norm_num) (by rw [le_div_iff₀ hγ0]; linarith)
+  have hlog : log 9 ≤ log (1 / γ) := by
+    apply log_le_log (by norm_num)
+    rw [le_div_iff₀ hγ0]
+    linarith
   nlinarith [log_two_gt_d9]
 
 private lemma sub_one_mul_le (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 + alpha))
@@ -242,21 +249,14 @@ private lemma card_boxFamily_le_fine (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 +
     (hd : d ∈ dims k m) (hL : 2 ^ 40000 ≤ logStar k) :
     #(boxFamily (boxSize k m) d k m) ≤
       (2 : ℝ) ^ (fineError k * k) * (progLength k m d).choose (k - d + 1) := by
-  have h1 := logBoxBound_le_sqrt hL
-  have h2 := eighty_mul_sq_le hL
-  have h3 := containers_factor_le hL
-  have h4 := containersConst_gammaSeq_le hL
-  have h5 := rpow_neg_quarter_le_gammaSeq hL
-  have hγ9 := gammaSeq_le hL
   have hγ0 := gammaSeq_pos hL
-  have hsize := eighty_mul_div_le hk hm hd h2 h5
-  have htm : log #(box (boxSize k m) d) ≤ √m :=
-    (log_card_box_le hk hm hd).trans
-      (h1.trans (sqrt_le_sqrt (by exact_mod_cast le_of_mem_dims hd)))
-  obtain ⟨hd1, -⟩ := mem_dims.1 hd
-  obtain ⟨𝒳, hcard, -, hcover, hbound⟩ := exists_containers hγ0 (by linarith)
-    (sq_le_log_card_box (m := m) hk hd1) htm hsize
-  grw [containers_exponent_le hk hm hd h3 h4] at hcard
+  have hγ := rpow_neg_quarter_le_gammaSeq hL
+  have hsize := eighty_mul_div_le hk hm hd (eighty_mul_sq_le hL) hγ
+  obtain ⟨𝒳, hcard, -, hcover, hbound⟩ := exists_containers hγ0
+    (by linarith [gammaSeq_le hL]) (sq_le_log_card_box (m := m) hk (mem_dims.1 hd).1)
+    (log_card_box_le_sqrt hk hm hd hL) hsize
+  grw [containers_exponent_le hk hm hd (containers_factor_le hL)
+    (containersConst_gammaSeq_le hL)] at hcard
   have hsum : ∑ X ∈ 𝒳, ((#X).choose k : ℝ) ≤ #𝒳 *
       (2 ^ (30 * gammaSeq k * log (1 / gammaSeq k) * k) *
         (progLength k m d).choose (k - d + 1)) := by
@@ -264,7 +264,7 @@ private lemma card_boxFamily_le_fine (hk : 1 ≤ k) (hm : m ≤ (k : ℝ) ^ (1 +
     apply sum_le_card_nsmul
     intro X hX
     obtain ⟨r, hr, hXr⟩ := hbound X hX
-    exact choose_card_le hk hm hd hγ0 hγ9 hsize h5 hr hXr
+    exact choose_card_le hk hm hd hγ0 (gammaSeq_le hL) hsize hγ hr hXr
   grw [card_boxFamily_le_sum hcover, Nat.cast_sum, hsum, hcard]
   rw [two_rpow_fineError hk]
   exact (mul_assoc _ _ _).ge

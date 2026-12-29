@@ -12,6 +12,7 @@ import CountingSetsWithGivenDoublingViaDimension.Containers.ApproximateSumset
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Basic
 import CountingSetsWithGivenDoublingViaDimension.Rank.Robust
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Dimension
+import Mathlib.Tactic.Lemma
 
 /-!
 # Containers for full rank sets with small sumset
@@ -48,34 +49,37 @@ lemma containersConst_nonneg {γ : ℝ} (hγ : 0 < γ) : 0 ≤ containersConst �
   unfold containersConst
   positivity
 
+private lemma fewTranslatesConst_le : fewTranslatesConst ≤ 2 ^ 1024 := by
+  rw [fewTranslatesConst]
+  grw [(by norm_num : (12 : ℝ) ≤ 2 ^ 4), (by norm_num : (28 : ℝ) ≤ 2 ^ 5)]
+  rw [← pow_mul, ← pow_add]
+
+private lemma containersConst_le_mul_tower {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1) :
+    containersConst γ ≤ 2 ^ 1044 * γ⁻¹ ^ 2 * tower (3 * samplingHeight γ + 4) := by
+  have hlow := le_supsatConst hγ hγ1
+  set T := tower (3 * samplingHeight γ + 4)
+  have hT : (0 : ℝ) < T := mod_cast (Nat.zero_le _).trans_lt (lt_tower _)
+  have hC : 0 < fewTranslatesConst := by
+    rw [fewTranslatesConst]
+    positivity
+  calc containersConst γ ≤ 2 ^ 17 / (γ / (8 * T * fewTranslatesConst) * γ) :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity)
+          (mul_le_mul_of_nonneg_right hlow hγ.le)
+    _ = 2 ^ 20 * fewTranslatesConst * γ⁻¹ ^ 2 * T := by
+        field_simp
+        ring
+    _ ≤ 2 ^ 20 * 2 ^ 1024 * γ⁻¹ ^ 2 * T := by grw [fewTranslatesConst_le]
+    _ = 2 ^ 1044 * γ⁻¹ ^ 2 * T := by rw [← pow_add]
+
 /-- An upper bound for `M(γ)` in terms of a tower of twos. -/
 lemma containersConst_le_tower {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1) :
     containersConst γ ≤ tower (3 * samplingHeight γ + 5) := by
-  set T := tower (3 * samplingHeight γ + 4) with hT
-  have hT1 : (1 : ℝ) ≤ T := mod_cast (Nat.zero_le _).trans_lt (lt_tower _)
-  have hC0 : 0 < fewTranslatesConst := by
-    rw [fewTranslatesConst]
-    positivity
-  have hC : fewTranslatesConst ≤ 2 ^ 1024 := by
-    rw [fewTranslatesConst]
-    grw [(by norm_num : (12 : ℝ) ≤ 2 ^ 4), (by norm_num : (28 : ℝ) ≤ 2 ^ 5)]
-    rw [← pow_mul, ← pow_add]
-  have h : containersConst γ ≤ 2 ^ 1044 * γ⁻¹ ^ 2 * T := by
-    have hlow := le_supsatConst hγ hγ1
-    rw [← hT] at hlow
-    calc containersConst γ ≤ 2 ^ 17 / (γ / (8 * T * fewTranslatesConst) * γ) :=
-          div_le_div_of_nonneg_left (by positivity) (by positivity)
-            (mul_le_mul_of_nonneg_right hlow hγ.le)
-      _ = 2 ^ 20 * fewTranslatesConst * γ⁻¹ ^ 2 * T := by
-          field_simp
-          ring
-      _ ≤ 2 ^ 20 * 2 ^ 1024 * γ⁻¹ ^ 2 * T := by gcongr
-      _ = 2 ^ 1044 * γ⁻¹ ^ 2 * T := by rw [← pow_add]
-  have hbig : 2 ^ 1044 * γ⁻¹ ^ 2 ≤ (T : ℝ) :=
+  have hbig : 2 ^ 1044 * γ⁻¹ ^ 2 ≤ (tower (3 * samplingHeight γ + 4) : ℝ) :=
     (pow_mul_pow_le_samplingHeight hγ hγ1 (by norm_num) (by norm_num)).trans
       (mod_cast (lt_tower _).le.trans (tower_mono (by grind)))
-  grw [h, hbig, ← sq]
-  refine (pow_le_pow_right₀ hT1 (by norm_num : 2 ≤ 16)).trans ?_
+  grw [containersConst_le_mul_tower hγ hγ1, hbig, ← sq]
+  grw [pow_le_pow_right₀ (Nat.one_le_cast.2 ((Nat.zero_le _).trans_lt (lt_tower _)))
+    (by norm_num : 2 ≤ 16)]
   exact_mod_cast tower_succ_pow_le (h := 3 * samplingHeight γ + 3) (by grind)
 
 /-- The square of the parameter `ε` with which the containers for sumsets are applied. -/
@@ -185,7 +189,7 @@ private lemma dims_of_card_eq {m d k : ℕ} (hk : 2 ≤ k) {B : Finset (Fin d �
   have hF := add_one_mul_card_le_of_le_rank hrank.ge
   exact ⟨hrank ▸ one_le_rank (hB ▸ hk), by grind, by grind⟩
 
-private lemma doubling_bounds {m d k : ℕ} {γ L : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
+private lemma one_le_dim_and_le_doubling {m d k : ℕ} {γ L : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
     (hσt : (m / k : ℝ) ^ 2 ≤ L) (htm : L ≤ √m) (hk : 80 * (d + 1) ^ 2 / γ ≤ k)
     {B : Finset (Fin d → ℤ)} (hB : #B = k) (hBB : #(B + B) ≤ m) (hrank : rank B = d) :
     1 ≤ d ∧ 3 / 2 ≤ (m / k : ℝ) ∧ d ≤ (m / k : ℝ) := by
@@ -332,7 +336,7 @@ private lemma exists_card_container_le {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 
   exact ⟨rank X', mem_Icc.2 ⟨hr, hrd⟩, card_le_of_bounds hγ hγ' (by linarith)
     (by exact_mod_cast hr) (by exact_mod_cast hrd) hdσ hXX' h1 h2⟩
 
-private lemma exists_pairs {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
+private lemma exists_pairs_card_le_exp {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 / 8)
     {S : Finset (Fin d → ℤ)} (hσt : (m / k : ℝ) ^ 2 ≤ log #S) (hk : 0 < k) (hd : 1 ≤ d)
     (hσ : 3 / 2 ≤ (m / k : ℝ)) :
     ∃ 𝒜 : Finset (Finset (Fin d → ℤ) × Finset (Fin d → ℤ)),
@@ -341,7 +345,6 @@ private lemma exists_pairs {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 
         #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ T) ≤ epsSq γ (m / k) d * #X ^ 2)) ∧
       ∀ J ⊆ S, ∀ I : Finset (Fin d → ℤ), J + J ⊆ I → #I ≤ m →
         ∃ X T, (X, T) ∈ 𝒜 ∧ T ⊆ I ∧ J ⊆ X := by
-  have hL0 : 0 ≤ log #S := (sq_nonneg _).trans hσt
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have he := epsSq_pos hγ (by linarith : 0 < (m / k : ℝ)) hd
   have hε : √(epsSq γ (m / k) d) < 1 / 4 := by
@@ -350,7 +353,7 @@ private lemma exists_pairs {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 
   obtain ⟨𝒜, hcard, hprop, hcover⟩ :=
     SumsetContainers.exists_family_card_le_exp_forall_exists_subset m S (Real.sqrt_pos.2 he) hε
   simp only [Real.sq_sqrt he.le] at hcard hprop
-  rw [exponent_eq hγ hd hk hL0] at hcard
+  rw [exponent_eq hγ hd hk ((sq_nonneg _).trans hσt)] at hcard
   refine ⟨𝒜, hcard, ?_, hcover⟩
   intro X T hXT
   obtain ⟨hX, -, hT, hmiss⟩ := hprop X T hXT
@@ -369,7 +372,7 @@ private lemma exists_containers_of_doubling {m d k : ℕ} {γ : ℝ} (hγ : 0 < 
       ∀ X ∈ 𝒳, ∃ r ∈ Icc 1 d, #X ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
   classical
   have hk0 : 0 < k := by exact_mod_cast (by linarith [le_card_of_bound hγ hγ' hk] : (0 : ℝ) < k)
-  obtain ⟨𝒜, hcard, hprop, hcover⟩ := exists_pairs hγ hγ' hσt hk0 hd hσ
+  obtain ⟨𝒜, hcard, hprop, hcover⟩ := exists_pairs_card_le_exp hγ hγ' hσt hk0 hd hσ
   refine ⟨(𝒜.filter fun (X, T) ↦ ∃ B ⊆ S, #B = k ∧ #(B + B) ≤ m ∧ rank B = d ∧ B ⊆ X ∧
     T ⊆ B + B).image Prod.fst, ?_, ?_, ?_, ?_⟩
   · grw [card_image_le, card_filter_le]
@@ -400,7 +403,7 @@ lemma exists_containers {m d k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hγ' : γ < 1 /
       ∀ X ∈ 𝒳, ∃ r ∈ Icc 1 d, #X ≤ (1 + 5 * γ) * ((m - (d - r) * k) / (r + 1)) := by
   by_cases hex : ∃ B ⊆ S, #B = k ∧ #(B + B) ≤ m ∧ rank B = d
   · obtain ⟨B, -, hB, hBB, hr⟩ := hex
-    obtain ⟨hd, hσ, hdσ⟩ := doubling_bounds hγ hγ' hσt htm hk hB hBB hr
+    obtain ⟨hd, hσ, hdσ⟩ := one_le_dim_and_le_doubling hγ hγ' hσt htm hk hB hBB hr
     exact exists_containers_of_doubling hγ hγ' hσt hk hd hσ hdσ
   · exact ⟨∅, by simpa using exp_nonneg _, by simp,
       fun B hBS hB hBB hr ↦ (hex ⟨B, hBS, hB, hBB, hr⟩).elim, by simp⟩

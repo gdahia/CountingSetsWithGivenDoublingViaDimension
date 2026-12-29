@@ -13,6 +13,8 @@ import CountingSetsWithGivenDoublingViaDimension.Translates.LargeDoubling
 import CountingSetsWithGivenDoublingViaDimension.Translates.WeakPFR
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Freiman's lemma via few translates

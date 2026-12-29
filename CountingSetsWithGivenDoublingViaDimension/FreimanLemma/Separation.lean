@@ -11,6 +11,8 @@ import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Supporting hyperplanes of finite sets

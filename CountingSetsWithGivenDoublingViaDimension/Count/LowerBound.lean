@@ -11,6 +11,7 @@ import CountingSetsWithGivenDoublingViaDimension.Count.AllowedDimensions
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Choose
 import CountingSetsWithGivenDoublingViaDimension.SumsetFamily.Construction
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Lemma
 
 /-!
 # The lower bound for the count

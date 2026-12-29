@@ -10,6 +10,8 @@ public import CountingSetsWithGivenDoublingViaDimension.Translates.SamplingConst
 import CountingSetsWithGivenDoublingViaDimension.Translates.SmallRank
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Finset.CastCard
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Supersaturation
@@ -101,17 +103,13 @@ private lemma exists_translates_of_large_rank (hγ : 0 < γ) (hr : 1 ≤ r)
     nlinarith [sq_nonneg (r : ℝ)]
   obtain ⟨T, hT, hXT, hcard⟩ := exists_subset_card_add_ge_of_threshold_lt hr h hrank hX'
   refine ⟨T, hT, ?_, hXT⟩
-  rw [mul_assoc]
-  exact hcard.trans (le_mul_of_one_le_left
-    (mul_nonneg (zero_le_one.trans one_le_fewTranslatesConst) (by positivity))
-    (one_le_translateFactor γ))
+  have hC := zero_le_one.trans one_le_fewTranslatesConst
+  grw [hcard, mul_assoc, ← one_le_translateFactor γ, one_mul]
 
 private lemma le_translateFactor_mul (hr : 1 ≤ r) {a : ℝ} (ha : a ≤ translateFactor γ) :
-    a ≤ translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp :=
-  ha.trans <| (le_mul_of_one_le_right (Nat.cast_nonneg _) one_le_fewTranslatesConst).trans <|
-    le_mul_of_one_le_right
-      (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans one_le_fewTranslatesConst))
-      (one_le_pow_fewTranslatesExp hr)
+    a ≤ translateFactor γ * fewTranslatesConst * r ^ fewTranslatesExp := by
+  have hC := zero_le_one.trans one_le_fewTranslatesConst
+  grw [ha, ← one_le_fewTranslatesConst, ← one_le_pow_fewTranslatesExp hr, mul_one, mul_one]
 
 private lemma smallRankTranslates_le_translateFactor (hr : r ≤ smallRankBound γ) :
     smallRankTranslates r γ ≤ translateFactor γ :=
@@ -232,9 +230,8 @@ lemma le_supsatConst {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1) :
     γ / (8 * tower (3 * samplingHeight γ + 4) * fewTranslatesConst) ≤ supsatConst γ := by
   have hM : (0 : ℝ) < translateFactor γ := zero_lt_one.trans_le (one_le_translateFactor γ)
   have hC : 0 < fewTranslatesConst := zero_lt_one.trans_le one_le_fewTranslatesConst
-  refine div_le_div_of_nonneg_left hγ.le (by positivity) ?_
-  gcongr
-  exact translateFactor_le_tower hγ hγ1
+  rw [supsatConst]
+  grw [translateFactor_le_tower hγ hγ1]
 
 lemma supsatConst_le {γ : ℝ} (hγ : 0 < γ) : supsatConst γ ≤ γ / 8 := by
   refine div_le_div_of_nonneg_left hγ.le (by norm_num) ?_

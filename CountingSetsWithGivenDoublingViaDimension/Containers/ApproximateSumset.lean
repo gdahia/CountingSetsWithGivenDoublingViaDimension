@@ -7,6 +7,7 @@ module
 
 public import CountingSetsWithGivenDoublingViaDimension.Supersaturation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
 
 /-!
 # The size of the approximate sumset of a robust subset
@@ -126,8 +127,7 @@ private lemma sub_le_card_inter {δ : ℝ} {m : ℕ} {X B X' : Finset (Fin d →
     grw [← card_inter_add_card_sdiff B X', ← card_sdiff_add_card_eq_card hX',
       sdiff_subset_sdiff hBX Subset.rfl]
     grind
-  have h₂ : δ * d * #X ≤ δ * d * m := by gcongr
-  linarith
+  linarith [(by gcongr : δ * d * #X ≤ δ * d * m)]
 
 private lemma le_card_of_le_card {k : ℕ} {δ γ : ℝ} (hδd : δ * d ≤ 1 / 2)
     (hk : 80 * (d + 1) ^ 2 / γ ≤ k) {X B X' : Finset (Fin d → ℤ)} (hB : #B = k) (hBX : B ⊆ X)

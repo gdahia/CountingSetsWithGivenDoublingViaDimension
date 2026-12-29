@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Large sumsets from few translates of a set with large doubling
@@ -52,7 +54,8 @@ private lemma card_walks_le_card_filter (A C : Finset G) (x y : G) :
 private lemma sum_card_filter_le (A C : Finset G) :
     ∑ z ∈ A + A, #((C ×ˢ C ×ˢ C).filter fun (c, c', c'') ↦ c - c' + c'' = z) ≤ #C ^ 3 := by
   rw [sum_card_fiberwise_eq_card_filter]
-  exact (card_filter_le _ _).trans_eq (by simp [pow_succ, mul_assoc])
+  grw [card_filter_le]
+  simp [pow_succ, mul_assoc]
 
 private lemma card_add_mul_le_card_pow {w : ℝ} (h : ∀ x ∈ A, ∀ y ∈ A, w ≤ #(walks A C x y)) :
     #(A + A) * w ≤ #C ^ 3 := by
@@ -69,7 +72,7 @@ private lemma card_add_mul_le_card_pow {w : ℝ} (h : ∀ x ∈ A, ∀ y ∈ A, 
 private lemma card_filter_add_notMem_le {m : ℕ} (hm : ∀ b ∈ A, #{a ∈ A | a + b ∉ C} ≤ m) :
     #((A ×ˢ A).filter fun (a, b) ↦ a + b ∉ C) ≤ #A * m := by
   simp only [card_filter, sum_product_right]
-  simpa only [card_filter, smul_eq_mul] using sum_le_card_nsmul _ _ _ hm
+  simpa [card_filter] using sum_le_card_nsmul _ _ _ hm
 
 private lemma product_subset_walks_union (A C : Finset G) (x y : G) :
     A ×ˢ A ⊆ walks A C x y ∪ ({a ∈ A | a + x ∉ C} ×ˢ A ∪

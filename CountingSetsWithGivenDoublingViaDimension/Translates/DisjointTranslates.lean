@@ -7,6 +7,8 @@ module
 
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Disjoint translates outside a sumset of small rank

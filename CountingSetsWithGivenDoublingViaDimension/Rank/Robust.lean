@@ -7,6 +7,7 @@ module
 
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
 
 /-!
 # Robust subsets
@@ -42,9 +43,8 @@ private lemma exists_robust_subset_of_rank_le (hδ : 0 ≤ δ) {j : ℕ} {X : Fi
     obtain ⟨X'', hX'', hcard, hrank⟩ := exists_subset_rank_lt hrob
     obtain ⟨X', hX', hrob', hcard'⟩ := ih (X := X'') (by grind)
     refine ⟨X', hX'.trans hX'', hrob', ?_⟩
-    have : j * δ * #X'' ≤ j * δ * #X := by gcongr
     push_cast
-    linarith
+    linarith [(by gcongr : j * δ * #X'' ≤ j * δ * #X)]
 
 /-- **Lemma 4.1**. Every `X` has a `δ`-robust subset `X'` with `(1 - δ * rank X) * #X ≤ #X'`. -/
 lemma exists_robust_subset (X : Finset (Fin d → ℤ)) (hδ : 0 ≤ δ) :

@@ -8,6 +8,8 @@ module
 public import CountingSetsWithGivenDoublingViaDimension.Rank.Basic
 import CountingSetsWithGivenDoublingViaDimension.FreimanLemma.Separation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Freiman's lemma
